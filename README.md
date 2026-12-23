@@ -8,7 +8,7 @@ Open VRSL is an **unofficial community fork** of [VR Stage Lighting (VRSL)](http
 
 ## Install
 
-You need Unity 2022.3 and the VRChat Worlds SDK. AudioLink is installed automatically.
+You need Unity 2022.3 and the VRChat Worlds SDK, version 3.9.0 or newer for the full Android and iOS support. AudioLink is installed automatically.
 
 1. Open the [Open VRSL listing](https://m4xxx.github.io/open-vrsl/) and click **Add to VCC**, or add `https://m4xxx.github.io/open-vrsl/index.json` as a community repository.
 2. Enable pre-release packages in the VCC settings. Open VRSL is in beta.
@@ -29,9 +29,23 @@ Your scenes, prefabs and materials keep their references. Two things to watch fo
 
 ## Android and iOS
 
-The lights are designed to run on PC, Android and iOS from the same scene, with VRChat Worlds SDK 3.9.0 or newer. This is new in 3.0.0-beta.2, so test your world on a real device and report problems.
+You can build the same scene for PC, Android and iOS. The example scenes build for all three, but **mobile has not been tested on real devices yet**. Try your world on a Quest or phone before you publish it, and [report problems](https://github.com/M4XXX/open-vrsl/issues).
 
-Projections need an extra depth pass. If your world is too heavy on mobile, turn off **Use Depth Texture On Android And iOS** in **VRSL > Control Panel**. Projections, disco balls and soft beam edges are then hidden on mobile only.
+| Feature | PC | Android and iOS |
+|---|---|---|
+| Light beams | Yes | Yes, without noise |
+| Projections, disco balls | Yes | Yes, with SDK 3.9.0 or newer |
+| Projections in mirrors | With a depth light | No |
+
+Your scene needs the VRSL control panel prefab. It requests the depth texture that projections are drawn with. This costs an extra depth pass, so if your world is too heavy on mobile, open **VRSL > Control Panel** and turn off **Use Depth Texture On Android And iOS**. Projections and disco balls are then hidden on mobile only.
+
+### Do I still need the depth light?
+
+Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. If a dark ball appears under your world, remove the depth light.
+
+## Export your DMX patch
+
+Use **VRSL > Save Patch Data**, then **VRSL > Export** to write the fixture list as JSON, MVR or PDF. Fixtures from the GPU readback add-on are not included yet.
 
 ## Documentation
 
@@ -41,6 +55,6 @@ Changes are listed in the [changelog](https://github.com/M4XXX/open-vrsl/blob/ma
 
 ## Credits
 
-VRSL was created by [AcChosen](https://github.com/AcChosen), who you can support on [Patreon](https://www.patreon.com/ac_chosen). Thanks to everyone who [contributed to VRSL](https://github.com/AcChosen/VR-Stage-Lighting/graphs/contributors), and to towneh and Miniontoby for fixes included in this fork.
+VRSL was created by [AcChosen](https://github.com/AcChosen), who you can support on [Patreon](https://www.patreon.com/ac_chosen). Thanks to everyone who [contributed to VRSL](https://github.com/AcChosen/VR-Stage-Lighting/graphs/contributors), and to towneh, Miniontoby and fundale for changes included in this fork.
 
 Released under the [MIT License](https://github.com/M4XXX/open-vrsl/blob/main/LICENSE).
