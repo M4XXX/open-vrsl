@@ -358,7 +358,7 @@
 		#else
 			float3 objPos : TEXCOORD7;
 			float3 objNormal : TEXCOORD8;
-			SHADOW_COORDS(11)
+			UNITY_SHADOW_COORDS(11)
 		#endif
 		float4 color : COLOR;
 		float2 intensityStrobe : TEXCOORD9;

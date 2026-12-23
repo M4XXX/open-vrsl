@@ -175,7 +175,7 @@
                 #else
                 float3 objPos : TEXCOORD7;
                 float3 objNormal : TEXCOORD8;
-                SHADOW_COORDS(11)
+                UNITY_SHADOW_COORDS(11)
                 #endif
                 float4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -311,7 +311,7 @@
 		#else
 			float3 objPos : TEXCOORD7;
 			float3 objNormal : TEXCOORD8;
-			SHADOW_COORDS(11)
+			UNITY_SHADOW_COORDS(11)
 		#endif
 		float4 color : COLOR;
 		UNITY_VERTEX_INPUT_INSTANCE_ID
