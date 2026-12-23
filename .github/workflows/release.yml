@@ -1,0 +1,55 @@
+# Publishes the version from package.json, then rebuilds the VPM listing.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      listing_only:
+        description: Only rebuild the listing, without a new release
+        type: boolean
+        default: false
+
+concurrency: release
+
+jobs:
+  release:
+    if: ${{ !inputs.listing_only }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/package.py zip dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version Packages/com.m4xxx.open-vrsl/package.json)
+          flags=()
+          [[ $version == *-* ]] && flags+=(--prerelease)
+          gh release create "open-$version" dist/*.zip --target "$GITHUB_SHA" --title "Open VRSL $version" --notes "See CHANGELOG.md for the changes." "${flags[@]}"
+
+  listing:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build listing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp | jq 'add' > releases.json
+          python3 tools/package.py listing releases.json site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

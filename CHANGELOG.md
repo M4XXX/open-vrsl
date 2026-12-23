@@ -1,3 +1,25 @@
+# Open VRSL - Changelog
+## 3.0.0-beta.1
+First release of Open VRSL, an unofficial community fork based on VR Stage Lighting 2.8.4 by AcChosen.
+
+### New
+- Optional fog support for the mover light housings. Turn on "Receive Fog" in the material. (M4XXX)
+
+### Fixed
+- Material inspector no longer breaks on shaders without the fine channel setting.
+- The editor scripts load in Unity 6. (towneh)
+- PDF patch export is only offered on Windows and before Unity 6, where it is supported. (towneh)
+- Typos in tooltips. (Miniontoby)
+
+### Changed
+- The package ID is now `com.m4xxx.open-vrsl`. Custom shaders that include files from `Packages/com.acchosen.vr-stage-lighting` need the new path.
+- Editor windows read the version from `package.json`.
+
+### Removed
+- The song in the AudioLink example scene, because its licence (CC BY-NC-ND) does not fit an open source package.
+
+---
+
 # VR Stage Lighting - Changelog
 ## v2.2.0 - November 30th, 2022
 ### New Features
