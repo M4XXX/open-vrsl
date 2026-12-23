@@ -18,6 +18,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.worlds",
+            "expression": "3.9.0",
+            "define": "VRSL_CAMERA_DEPTH"
+        }
+    ],
     "noEngineReferences": false
 }

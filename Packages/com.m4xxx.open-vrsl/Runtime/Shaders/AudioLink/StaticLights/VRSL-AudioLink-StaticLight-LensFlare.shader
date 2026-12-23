@@ -130,7 +130,11 @@
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            #define COUNT 8 //you can edit to any number(e.g. 1~32), the lower the faster. Keeping this number a const can enable many compiler optimizations
+            #if defined(SHADER_API_MOBILE)
+                #define COUNT 3 //49 depth samples per vertex
+            #else
+                #define COUNT 8 //289 depth samples per vertex
+            #endif
 
             // sampler2D _MainTex;
             //float4 _MainTex_ST;
@@ -300,6 +304,7 @@
                             }
                         }
                         float visibilityResult01 = visibilityTestPassedCount * divider;//0~100% visiblility result 
+                        visibilityResult01 = VRSL_DEPTH_AVAILABLE ? visibilityResult01 : 1;
 
                         //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
                         //if camera too close to flare , smooth fade out to prevent flare blocking camera too much (usually for fps games)
@@ -444,7 +449,11 @@
 
             };
 
-            #define COUNT 8 //you can edit to any number(e.g. 1~32), the lower the faster. Keeping this number a const can enable many compiler optimizations
+            #if defined(SHADER_API_MOBILE)
+                #define COUNT 3 //49 depth samples per vertex
+            #else
+                #define COUNT 8 //289 depth samples per vertex
+            #endif
 
            // sampler2D _MainTex;
             //float4 _MainTex_ST;
@@ -619,6 +628,7 @@
                             }
                         }
                         float visibilityResult01 = visibilityTestPassedCount * divider;//0~100% visiblility result 
+                        visibilityResult01 = VRSL_DEPTH_AVAILABLE ? visibilityResult01 : 1;
 
                         //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
                         //if camera too close to flare , smooth fade out to prevent flare blocking camera too much (usually for fps games)

@@ -52,7 +52,7 @@
                 float fi = i.audioGlobalFinalIntensity.z;
                 if(audioReaction <= 0.005 || gi <= 0.005 || fi <= 0.005 || all(emissionTint <= float4(0.005, 0.005, 0.005, 1.0)))
                 {
-                    return half4(0,0,0,0);
+                    return float4(0,0,0,0);
                 }
             #endif
 
@@ -82,7 +82,7 @@
                 float2 altScreenPos = i.screenPos.xy * perspectiveDivide;
 
 
-                #if _MULTISAMPLEDEPTH
+                #if defined(_MULTISAMPLEDEPTH) && !defined(SHADER_API_MOBILE)
                     float2 texelSize = _CameraDepthTexture_TexelSize.xy;
                     float d1 = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, screenposUV + float2(1.0, 0.0) * texelSize);
                     float d2 = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, screenposUV + float2(-1.0, 0.0) * texelSize);
@@ -143,7 +143,7 @@
                 float4 tex = tex2D(_ProjectionMainTex, uvCoords); 
                 //tex = float4(tex.x, tex.y, tex.z, pow(tex.w * distanceFromOrigin, -1));
                 //tex = pow(tex * distanceFromOrigin, 1);
-                float distFromUVOrigin = (abs(distance(uvCoords, half2(0,0))));
+                float distFromUVOrigin = (abs(distance(uvCoords, float2(0,0))));
                 //calculatedWorldNormal = UnpackNormal(tex2D(_SceneNormals, oldUVcoords));
                 // Create create xy coordinate plane based on object space, make sure it scales based on the 
                 // distance from the intersection

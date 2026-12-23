@@ -145,6 +145,7 @@
                  // pack correction factor into direction w component to save space
                  o.worldDirection.w = dot(o.vertex, CalculateFrustumCorrection());
                  o.outColor = getEmissionColor();
+                 VRSL_REQUIRE_DEPTH(o.vertex)
                  return o;
              }
 
@@ -307,6 +308,7 @@
                 // pack correction factor into direction w component to save space
                 o.worldDirection.w = dot(o.vertex, CalculateFrustumCorrection());
                 o.outColor = getEmissionColor();
+                VRSL_REQUIRE_DEPTH(o.vertex)
                 return o;
              }
 

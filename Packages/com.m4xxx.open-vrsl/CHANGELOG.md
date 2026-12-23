@@ -1,4 +1,23 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.2
+
+### New
+- Projections, disco balls, soft beam edges and lens flare occlusion are designed to work on Android and iOS. The control panel requests the camera's depth texture on every platform. Needs VRChat Worlds SDK 3.9.0 or newer. Turn off "Use Depth Texture On Android And iOS" in the control panel window if your world is too heavy on mobile.
+- The depth light is optional with SDK 3.9.0 or newer. Keep it if projections should also show in PC mirrors. (AcChosen#64)
+- Surface shader support for `VRSLDMX.cginc`. (fundale)
+- PDF patch export works on every operating system and in Unity 6.
+
+### Fixed
+- Mover fixture shaders failed to compile with some baked lighting setups, on PC and mobile. (AcChosen#33)
+- PDF patch export could crash Unity. (AcChosen#35)
+- The universe slider in the control panel window goes up to 9 in extended universe mode. (AcChosen#37)
+- JSON and MVR patch exports work on macOS and Linux, and MVR export can overwrite an earlier file.
+- Fixture names with special characters are kept in MVR exports.
+
+### Changed
+- The JSON patch export has the correctly spelled key `fixtureDefinition`. The old `fixtureDefintion` is still written for existing tools. (AcChosen#57)
+- On mobile, projections are hidden in mirrors, where a depth texture cannot be relied on.
+
 ## 3.0.0-beta.1
 First release of Open VRSL, an unofficial community fork based on VR Stage Lighting 2.8.4 by AcChosen.
 

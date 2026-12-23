@@ -727,8 +727,7 @@ public class VRSL_ManagerWindow : EditorWindow {
                     GetAudioLinkLights(true);
 
                 last9UniverseStatus = panel.useExtendedUniverses;
-                lastDepthLightRequirement = panel.RequireDepthLight;
-                lastVolumetricNoiseToggle = panel.VolumetricNoise;
+                ReadDepthSettings();
                 MassHideShowProjections();
                 panel._CheckDepthLightStatus();   
             }   
@@ -965,6 +964,13 @@ public class VRSL_ManagerWindow : EditorWindow {
     }
     
 
+    //Reads the saved values: the panel's properties return different values on mobile build targets.
+    private static void ReadDepthSettings()
+    {
+        var so = new SerializedObject(panel);
+        lastDepthLightRequirement = so.FindProperty("_requireDepthLight").boolValue;
+        lastVolumetricNoiseToggle = so.FindProperty("_volumetricNoise").boolValue;
+    }
     private static void CheckForDepthLight()
     {
         hasDepthLight = false;
@@ -2608,8 +2614,12 @@ public class VRSL_ManagerWindow : EditorWindow {
         {
             var so = new SerializedObject(panel);
             EditorGUI.indentLevel++;
-            so.FindProperty("_requireDepthLight").boolValue = EditorGUILayout.ToggleLeft(Label("Require Depth Light (Recommended: Enable on PC. Required: Disable on Quest)", "Require The Depth Texture to be used in this scene. This will remove the requirement for a directional light in the scene to generate a depth texture for the shaders. WARNING: This will remove the ability to use projections and make volumetrics clip through objects more aggressively. Disabling this is required for VRSL to work on Quest."),panel.RequireDepthLight);
+            so.FindProperty("_requireDepthLight").boolValue = EditorGUILayout.ToggleLeft(Label("Use Depth Texture (Projections, disco balls and soft beam edges)", "Require The Depth Texture to be used in this scene. This will remove the requirement for a directional light in the scene to generate a depth texture for the shaders. WARNING: This will remove the ability to use projections and make volumetrics clip through objects more aggressively. Disabling this is required for VRSL to work on Quest."),panel.RequireDepthLight);
             so.FindProperty("_volumetricNoise").boolValue = EditorGUILayout.ToggleLeft(Label("Use Volumetric Noise (Recommended: Enable on PC and Disable on Quest)", "Disables both 3D and 2D noise effects on all volumetric VRSL shaders in this scene at the shader level. Disable this for more performance if you do not care for the noise effect. Disabling this is highly recommend for quest."),panel.VolumetricNoise);
+            EditorGUI.BeginDisabledGroup(!so.FindProperty("_requireDepthLight").boolValue);
+            SerializedProperty mobileDepth = so.FindProperty("enableDepthOnMobile");
+            mobileDepth.boolValue = EditorGUILayout.ToggleLeft(Label("Use Depth Texture On Android And iOS", mobileDepth.tooltip), mobileDepth.boolValue);
+            EditorGUI.EndDisabledGroup();
             EditorGUI.indentLevel--;
             so.ApplyModifiedProperties();
             if((so.FindProperty("_requireDepthLight").boolValue != lastDepthLightRequirement) || (so.FindProperty("_volumetricNoise").boolValue != lastVolumetricNoiseToggle))
@@ -2627,8 +2637,7 @@ public class VRSL_ManagerWindow : EditorWindow {
                 #pragma warning restore 0618 //suppressing obsoletion warnings
 #endif
                 #pragma warning restore 0618 //suppressing obsoletion warnings
-                lastDepthLightRequirement = panel.RequireDepthLight;
-                lastVolumetricNoiseToggle = panel.VolumetricNoise;
+                ReadDepthSettings();
                 MassHideShowProjections();
             }
         }
@@ -2647,7 +2656,11 @@ public class VRSL_ManagerWindow : EditorWindow {
             if(panel.RequireDepthLight)
             {
                 EditorGUILayout.BeginVertical();
+#if VRSL_CAMERA_DEPTH
+                GUILayout.Label("No depth light in this scene. Lights still work for players, because the control panel requests depth from their camera. Add one if projections should also show in PC mirrors.", WarningLabel());
+#else
                 GUILayout.Label("Please ensure the ''Directional Light (For Depth)'' object is in your scene to ensure your lights work properly!", WarningLabel());
+#endif
                 if(GUILayout.Button(Label("Spawn Depth Light Prefab!", "Spawn the VRSL depth light prefab! A directional light that emits no light/shadows, but still enables the camera's depth texture for the scene.")))
                 {
                         Debug.Log("VRSL Control Panel: Spawning Depth Light Prefab...");
@@ -2661,12 +2674,14 @@ public class VRSL_ManagerWindow : EditorWindow {
         }
         if(panel != null)
         {
+#if !VRSL_CAMERA_DEPTH
             if(panel.RequireDepthLight && !hasDepthLight)
             {
                 EditorGUILayout.EndScrollView();
                 return;
             }
-            else if(!panel.RequireDepthLight)
+#endif
+            if(!panel.RequireDepthLight)
             {
                 GUILayout.Label("WARNING: Depth Light Requirement Disabled. All projection based shaders (such as spot lights, disco balls, par lights) will no longer work properly! Use at your own risk!", WarningLabel());
             }
@@ -3946,7 +3961,7 @@ public class VRSL_ManagerWindow : EditorWindow {
                                 else
                                 {
                                     fixture.P_dmxChannel = EditorGUILayout.IntSlider("DMX Channel",fixture.P_dmxChannel, 1, 512, GUILayout.MaxWidth(sectionWidth - 10));
-                                    fixture.P_dmxUniverse = EditorGUILayout.IntSlider("Universe",fixture.P_dmxUniverse, 1, 3, GUILayout.MaxWidth(sectionWidth - 10));
+                                    fixture.P_dmxUniverse = EditorGUILayout.IntSlider("Universe",fixture.P_dmxUniverse, 1, panel.useExtendedUniverses ? 9 : Mathf.Max(3, fixture.P_dmxUniverse), GUILayout.MaxWidth(sectionWidth - 10));
                                 }
                                 fixture.P_legacyGoboRange = EditorGUILayout.Toggle("Legacy Gobo Range",fixture.P_legacyGoboRange);
                                 GUILayout.Space(4.0f);

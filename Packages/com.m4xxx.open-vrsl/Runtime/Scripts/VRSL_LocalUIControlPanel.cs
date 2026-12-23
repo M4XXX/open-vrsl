@@ -4,6 +4,9 @@ using UnityEngine;
 using UdonSharp;
 using VRC.SDKBase;
 using VRC.Udon;
+#if VRSL_CAMERA_DEPTH
+using VRC.SDK3.Rendering;
+#endif
 using static VRC.SDKBase.VRCShader;
 #else
 using static UnityEngine.Shader;
@@ -188,23 +191,25 @@ namespace VRSL
 
         public bool RequireDepthLight
         {
-#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP
-            set {
-                _requireDepthLight = false;
-                _CheckDepthLightStatus();
-                _DepthLightStatusReport();
-            }
-            get => false;
-#else
             set
             {
                 _requireDepthLight = value;
                 _CheckDepthLightStatus();
-                _DepthLightStatusReport();
             }
+#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP
+            //A depth light does not create a depth texture on mobile, so it has to come from the camera.
+#if VRSL_CAMERA_DEPTH
+            get => _requireDepthLight && enableDepthOnMobile;
+#else
+            get => false;
+#endif
+#else
             get => _requireDepthLight;
 #endif
         }
+
+        [Tooltip("Shows projections, disco balls and soft beam edges on Android and iOS. Renders the scene depth in an extra pass, so turn this off if your world is too heavy on mobile.")]
+        public bool enableDepthOnMobile = true;
 
         [SerializeField, FieldChangeCallback(nameof(GlobalDisableStrobe))]
         private bool _globalDisableStrobe = false;
@@ -334,6 +339,7 @@ namespace VRSL
                 }
             }
             _SetTextureIDS();
+            _RequestCameraDepth();
             _CheckDepthLightStatus();
             _SetFinalIntensity();
             _SetFixtureIntensity();
@@ -679,16 +685,25 @@ namespace VRSL
             }
             
         }
-        void _DepthLightStatusReport()
+        //Asks the player's camera for the depth texture, so the lights do not depend on a depth light in the scene.
+        void _RequestCameraDepth()
         {
-            // if(_requireDepthLight)
-            // {
-            //     Debug.Log("VRSL Control Panel: Enabling Depth Light Requirement");
-            // }
-            // else
-            // {
-            //     Debug.Log("VRSL Control Panel: Disabling Depth Light Requirement");
-            // }
+            #if UDONSHARP
+            #if VRSL_CAMERA_DEPTH
+            if(RequireDepthLight)
+            {
+                VRCCameraSettings cam = VRCCameraSettings.ScreenCamera;
+                cam.DepthTextureMode = cam.DepthTextureMode | DepthTextureMode.Depth;
+            }
+            #endif
+            VRCShader.SetGlobalFloat(VRCShader.PropertyToID("_Udon_VRSLNoDepth"), RequireDepthLight ? 0f : 1f);
+            #else
+            if(RequireDepthLight && Camera.main != null)
+            {
+                Camera.main.depthTextureMode |= DepthTextureMode.Depth;
+            }
+            Shader.SetGlobalFloat("_Udon_VRSLNoDepth", RequireDepthLight ? 0f : 1f);
+            #endif
         }
         
         void EnableCRTS(CustomRenderTexture[] rtArray)

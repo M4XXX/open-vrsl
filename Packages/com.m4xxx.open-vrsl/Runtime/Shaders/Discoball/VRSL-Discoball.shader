@@ -132,6 +132,7 @@
                      o.vertex = UnityObjectToClipPos(v.vertex);
 
                  }
+                 VRSL_REQUIRE_DEPTH(o.vertex)
                  return o;
              }
 
@@ -299,6 +300,7 @@
                     o.vertex = UnityObjectToClipPos(v.vertex);
 
                 }
+                VRSL_REQUIRE_DEPTH(o.vertex)
                 return o;
              }
 

@@ -156,7 +156,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 
 			//Attempt to fade cone away when intersecting with another object
 			float intersectionFade = saturate(((depth * _ProjectionParams.z) - i.screenPos.w));
-			intersectionFade = lerp(1, intersectionFade, saturate(i.uv.x * _FadeAmt));
+			intersectionFade = VRSL_DEPTH_AVAILABLE ? lerp(1, intersectionFade, saturate(i.uv.x * _FadeAmt)) : 1;
 		#else
 			half intersectionFade = 1.0;
 		#endif
