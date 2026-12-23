@@ -9,6 +9,9 @@
 
 ### Fixed
 - Mover fixture shaders failed to compile with some baked lighting setups, on PC and mobile. (AcChosen#33)
+- Light beams of the moving lights failed to compile for Quest VR when fixtures are instanced.
+- Android and iOS builds no longer compile thousands of unused light beam shader variants.
+- The editor no longer changes shared materials when Android or iOS is the active platform.
 - PDF patch export could crash Unity. (AcChosen#35)
 - The universe slider in the control panel window goes up to 9 in extended universe mode. (AcChosen#37)
 - JSON and MVR patch exports work on macOS and Linux, and MVR export can overwrite an earlier file.

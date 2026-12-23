@@ -216,8 +216,8 @@
                 float4 intensityStrobeGOBOSpinSpeed : TEXCOORD15;
                 float4 rgbColor : TEXCOORD16;
 
-                UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             #include "VRSL-StandardMover-VolumetricFrag.cginc" //Fragment Shader is here
@@ -300,8 +300,8 @@
 				float4 intensityStrobeGOBOSpinSpeed : TEXCOORD15;
 				float4 rgbColor : TEXCOORD16;
 
-				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO 
+				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 			#include "VRSL-StandardMover-VolumetricFrag.cginc" //Fragment Shader is here
 			#include "VRSL-StandardMover-Vertex.cginc" //Vertex Shader is here

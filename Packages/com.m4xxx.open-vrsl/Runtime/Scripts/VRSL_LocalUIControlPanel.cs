@@ -170,7 +170,7 @@ namespace VRSL
 
         public bool VolumetricNoise
         {
-#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP
+#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP && !UNITY_EDITOR
             set {
                 _volumetricNoise = false;
                 _CheckDepthLightStatus();
@@ -196,7 +196,7 @@ namespace VRSL
                 _requireDepthLight = value;
                 _CheckDepthLightStatus();
             }
-#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP
+#if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP && !UNITY_EDITOR
             //A depth light does not create a depth texture on mobile, so it has to come from the camera.
 #if VRSL_CAMERA_DEPTH
             get => _requireDepthLight && enableDepthOnMobile;
@@ -657,6 +657,9 @@ namespace VRSL
             foreach(Material mat in volumetricMaterials)
             {
                 mat.SetInt("_PotatoMode", VolumetricNoise ? 0 : 1);
+                #if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP && !UNITY_EDITOR
+                mat.DisableKeyword("_2D_NOISE_ON");
+                #endif
                 mat.SetInt("_UseDepthLight", RequireDepthLight ? 1 : 0);
                 if(mat.HasProperty("_UseDepthLight")){
                 SetKeyword(mat, "_USE_DEPTH_LIGHT", (Mathf.FloorToInt(mat.GetInt("_UseDepthLight"))) == 1 ? true : false);}
@@ -1024,6 +1027,13 @@ namespace VRSL
 
         void SetKeyword(Material mat, string keyword, bool status)
         {
+            #if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP && !UNITY_EDITOR
+            //Mobile builds do not contain these variants, see VRSL_MobileShaderStripper.
+            if(keyword == "_HQ_MODE" || keyword == "_MAGIC_NOISE_ON_MED" || keyword == "_MAGIC_NOISE_ON_HIGH")
+            {
+                status = false;
+            }
+            #endif
             if (status)
             {
                 mat.EnableKeyword(keyword);

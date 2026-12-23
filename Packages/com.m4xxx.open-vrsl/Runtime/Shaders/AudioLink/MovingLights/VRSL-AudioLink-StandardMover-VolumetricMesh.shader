@@ -224,8 +224,8 @@
                 //float3 intensityStrobeGOBOSpinSpeed : TEXCOORD15;
                 //float4 rgbColor : TEXCOORD16;
 
-                UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             #include "Packages/com.m4xxx.open-vrsl/Runtime/Shaders/MovingLights/VRSL-StandardMover-VolumetricFrag.cginc" //Fragment Shader is here
@@ -312,8 +312,8 @@
 				//float3 intensityStrobeGOBOSpinSpeed : TEXCOORD15;
 				//float4 rgbColor : TEXCOORD16;
 
-				UNITY_VERTEX_INPUT_INSTANCE_ID
 				UNITY_VERTEX_OUTPUT_STEREO
+				UNITY_VERTEX_INPUT_INSTANCE_ID
 			};
 			#include "Packages/com.m4xxx.open-vrsl/Runtime/Shaders/MovingLights/VRSL-StandardMover-VolumetricFrag.cginc" //Fragment Shader is here
 			#include "Packages/com.m4xxx.open-vrsl/Runtime/Shaders/MovingLights/VRSL-StandardMover-Vertex.cginc"

@@ -31,7 +31,7 @@ Your scenes, prefabs and materials keep their references. Two things to watch fo
 
 The lights are designed to run on PC, Android and iOS from the same scene, with VRChat Worlds SDK 3.9.0 or newer. This is new in 3.0.0-beta.2, so test your world on a real device and report problems.
 
-Projections need an extra depth pass. If your world is too heavy on mobile, turn off **Use Depth Texture On Android And iOS** in **VRSL > VRSL Control Panel**. Projections, disco balls and soft beam edges are then hidden on mobile only.
+Projections need an extra depth pass. If your world is too heavy on mobile, turn off **Use Depth Texture On Android And iOS** in **VRSL > Control Panel**. Projections, disco balls and soft beam edges are then hidden on mobile only.
 
 ## Documentation
 
