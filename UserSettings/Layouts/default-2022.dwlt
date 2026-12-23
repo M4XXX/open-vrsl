@@ -670,7 +670,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Packages/com.acchosen.vr-stage-lighting
+    - Packages/com.m4xxx.open-vrsl
     m_Globs: []
     m_OriginalText: 
     m_ImportLogFlags: 0
@@ -678,7 +678,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 16
   m_LastFolders:
-  - Packages/com.acchosen.vr-stage-lighting
+  - Packages/com.m4xxx.open-vrsl
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\OSH-PC\Documents\VR-Stage-Lighting\VR-Stage-Lighting
   m_LockTracker:
