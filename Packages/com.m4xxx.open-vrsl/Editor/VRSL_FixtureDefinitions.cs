@@ -7,9 +7,9 @@ using System;
 namespace VRSL.EditorScripts
 {
     [Serializable]
-    public struct FixtureDefintion
+    public struct FixtureDefinition
     {
-        public FixtureDefintion(string n)
+        public FixtureDefinition(string n)
         {
             name = n;
             channelNames = new string[1];
@@ -52,7 +52,7 @@ namespace VRSL.EditorScripts
     public class VRSL_FixtureDefinitions : ScriptableObject
     {
         [HideInInspector]
-        public FixtureDefintion[] definitions = new FixtureDefintion[1];
+        public FixtureDefinition[] definitions = new FixtureDefinition[1];
 
         public VRSL_FixtureDefinitions()
         {
@@ -96,7 +96,7 @@ namespace VRSL.EditorScripts
             }
             set
             {
-                FixtureDefintion[] newDefinitions = new FixtureDefintion[value];
+                FixtureDefinition[] newDefinitions = new FixtureDefinition[value];
                 int loopVal = 0;
                 if(newDefinitions.Length > definitions.Length)
                 {
@@ -111,7 +111,7 @@ namespace VRSL.EditorScripts
                     newDefinitions[i] = definitions[i];
                 }
                 definitions = newDefinitions;
-                //definitions = new FixtureDefintion[value];
+                //definitions = new FixtureDefinition[value];
             }
         } 
     }

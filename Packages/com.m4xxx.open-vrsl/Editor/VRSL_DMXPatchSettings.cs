@@ -10,7 +10,6 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Xml;
-using System.Data;
 using UnityEngine.UIElements;
 using System.Linq;
 
@@ -19,10 +18,6 @@ using VRC.Udon;
 using UdonSharpEditor;
 #endif
 
-#if UNITY_EDITOR_WIN && !UNITY_6000_0_OR_NEWER
-using System.Drawing;
-using System.Drawing.Printing;
-#endif
 
 namespace VRSL.EditorScripts
 {
@@ -56,7 +51,7 @@ namespace VRSL.EditorScripts
             id = fixture.fixtureID;
             channel = fixture.dmxChannel;
             universe = fixture.dmxUniverse;
-            fixtureDefintion = fixtureTypes[fixture.fixtureDefintion];
+            fixtureDefinition = fixtureDefintion = fixtureTypes[fixture.fixtureDefintion];
             channelNames = cd;
             position = fixture.position;
             rotation = fixture.rotation.eulerAngles;
@@ -69,7 +64,8 @@ namespace VRSL.EditorScripts
         public string name;
         public int channel;
         public int universe;
-        public string fixtureDefintion;
+        public string fixtureDefinition;
+        public string fixtureDefintion; //Old misspelled key, kept for tools that already read it.
         public string[] channelNames;  
         public Vector3 position;
         public Vector3 rotation;
@@ -221,10 +217,6 @@ namespace VRSL.EditorScripts
         public DMXFixtureData[] data;
 
         private VRSL_LocalUIControlPanel panel;
-        private string[] dataToPDF;
-        private int pdfLineCount = 0;
-        private int pdfPageCount = 1;
-        private DataTable patchList;
 
 
         public void CheckData()
@@ -422,7 +414,6 @@ namespace VRSL.EditorScripts
                             for(int i = 0; i < rends.Length; i++)
                             {
                                 UnityEngine.Debug.Log("Array Element: " + i);
-                                rendsProperty.InsertArrayElementAtIndex(i);
                                 rendsProperty.GetArrayElementAtIndex(i).objectReferenceValue = rends[i];
                             }
                             sof.ApplyModifiedProperties();
@@ -519,205 +510,27 @@ namespace VRSL.EditorScripts
             }
             return hasLocalPanel;
         }
-#if UNITY_EDITOR_WIN && !UNITY_6000_0_OR_NEWER
-        private void OnPrintPage(object sender, PrintPageEventArgs ev)
-        {   
-                pdfPageCount++;
-                ev.HasMorePages = DrawTable(ev.Graphics);          
-        }
-
-
-        bool DrawTable(System.Drawing.Graphics graph)
+        //Path of an export file next to this asset, with the same name.
+        string ExportPath(string extension)
         {
-
-            int rowHeight = 30;
-            int rowCount = 33;
-            int tableHeight = rowHeight * rowCount;
-            int numOfItems = Mathf.Abs(data.Length - pdfLineCount);
-            if(numOfItems < rowCount)
-            {
-                rowCount = numOfItems;
-            }
-            var image = new Bitmap(800, (rowHeight * rowCount)-10);
-            int xOffset = 25;
-            int yOFfset = 50;
-            try 
-            {
-                graph.DrawString(this.name, new System.Drawing.Font("Arial", 16), Brushes.Black,new Point(xOffset,15));
-
-                graph.FillRectangle(Brushes.White, new Rectangle(new Point(0 + xOffset, 0+ yOFfset), image.Size));
-                int col = 0 + xOffset;
-                int finalNumberofRows = 0;
-                bool drewRectangle = false;
-                for (int i = 0; i < 5; i++) 
-                {
-                    int nextColumn = 0;
-                    string columnName = "ID";
-                    graph.DrawLine(Pens.Black, new Point(col, 0 + yOFfset), new Point(col, image.Height + yOFfset));
-                    switch(i)
-                    {
-                        default:
-                            nextColumn +=50;
-                            columnName = "ID";
-                            break;
-                        case 1:
-                            nextColumn+=400;
-                            columnName = "Fixture Name";
-                            break;
-                        case 2:
-                            nextColumn+=200;
-                            columnName = "Fixture Type";
-                            break;
-                        case 3:
-                            nextColumn+=75;
-                            columnName = "Universe";
-                            break;
-                        case 4:
-                            nextColumn+=75;
-                            columnName = "Address";
-                            break;
-                    }
-                    finalNumberofRows = 0 + pdfLineCount;
-                    
-                    for (int row = 0 + yOFfset; row <= image.Height; row += rowHeight) 
-                    {
-                        
-                        if(row == 0 + yOFfset)
-                        {
-                            if(drewRectangle == false)
-                            {
-                                graph.FillRectangle(Brushes.Gray, new Rectangle(new Point(col, row), new System.Drawing.Size(image.Width,rowHeight)));
-                                drewRectangle = true;
-                            }
-
-                            graph.DrawLine(Pens.Black, new Point(col, row), new Point(col + nextColumn, row));
-                            graph.DrawString(columnName, new System.Drawing.Font("Arial", 12), Brushes.Black,new Point(col+1,row+8));
-                        }
-                        else
-                        {
-                            if(finalNumberofRows < patchList.Rows.Count)
-                            {
-                                graph.DrawLine(Pens.Black, new Point(col, row), new Point(col + nextColumn, row));
-                                graph.DrawString(patchList.Rows[finalNumberofRows][i].ToString(), new System.Drawing.Font("Arial", 12), Brushes.Black,new Point(col+1,row+8));
-                                finalNumberofRows++;
-                            }
-                        }
-
-                    }
-                    col+= nextColumn;
-
-
-                   // graph.DrawString(i.ToString(), new System.Drawing.Font("Arial", 16), Brushes.Black,new Point(col-25,5+yOFfset));
-                }
-                pdfLineCount+=finalNumberofRows;
-
-                // for (int row = 0 + yOFfset; row < image.Height; row += rowHeight) {
-                //     graph.DrawLine(Pens.Black, new Point(0 + xOffset, row), new Point(image.Width + xOffset, row));
-                // }
-                graph.DrawRectangle(Pens.Black, new Rectangle(0+ xOffset, 0 + yOFfset, image.Width - 1, image.Height - 1));
-                graph.DrawString(pdfPageCount.ToString(), new System.Drawing.Font("Arial", 12), Brushes.Black,new Point((image.Width / 2) + xOffset ,tableHeight + yOFfset + 20));
-            
-            } 
-            finally 
-            {
-                image.Dispose();
-            }
-            return pdfLineCount < data.ToArray().Length;
+            return Path.GetFullPath(Path.ChangeExtension(AssetDatabase.GetAssetPath(this), extension));
         }
-
-
-
 
         public void ToPDF()
         {
-            if(CheckForLocalPanel() == false){return;}
-            pdfLineCount = 0;
-            pdfPageCount = 0;
-
-            patchList = new DataTable("Patch List");
-            DataColumn column;
-            DataRow row;
-            //ID Column
-            column = new DataColumn();
-            column.DataType = typeof(int);
-            column.ColumnName = "ID";
-            column.Caption = "Fixture ID";
-            column.ReadOnly = false;
-            column.Unique = false;
-            patchList.Columns.Add(column);
-
-
-            //Name Column
-            column = new DataColumn();
-            column.DataType = typeof(string);
-            column.ColumnName = "Fixture Name";
-            column.Caption = "Fixture Name";
-            column.ReadOnly = false;
-            column.Unique = false;
-            patchList.Columns.Add(column);
-
-
-            //Type Column
-            column = new DataColumn();
-            column.DataType = typeof(string);
-            column.ColumnName = "Fixture Type";
-            column.Caption = "Fixture Type";
-            column.ReadOnly = false;
-            column.Unique = false;
-            patchList.Columns.Add(column);
-
-
-            //Universe Column
-            column = new DataColumn();
-            column.DataType = typeof(int);
-            column.ColumnName = "Universe";
-            column.Caption = "Universe";
-            column.ReadOnly = false;
-            column.Unique = false;
-            patchList.Columns.Add(column);
-
-            //Address Column
-            column = new DataColumn();
-            column.DataType = typeof(int);
-            column.ColumnName = "Address";
-            column.Caption = "Address";
-            column.ReadOnly = false;
-            column.Unique = false;
-            patchList.Columns.Add(column);
-
-
-            // DataColumn[] PrimaryKeyColumns = new DataColumn[1];
-            // PrimaryKeyColumns[0] = patchList.Columns["id"];
-            // patchList.PrimaryKey = PrimaryKeyColumns;
-
-            DataSet dtSet = new DataSet();
-
-            dtSet.Tables.Add(patchList);
-            
+            if(CheckForLocalPanel() == false || data == null){return;}
             VRSL_FixtureDefinitions fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
             string[] definitions = fixDefAsset.GetNames();
-
-            DMXFixtureData[] sortedData = data.OrderBy(c => c.fixtureID).ToArray();
-            
-            foreach(DMXFixtureData f in sortedData)
+            List<string[]> rows = data.OrderBy(f => f.fixtureID).Select(f => new string[]
             {
-                row = patchList.NewRow();
-                row["ID"] = f.fixtureID;
-                row["Fixture Name"] = f.name;
-                row["Fixture Type"] = definitions[f.fixtureDefintion];
-                row["Universe"] = f.dmxUniverse;
-                row["Address"] = f.dmxChannel;
-                patchList.Rows.Add(row);
-            }
-
-            pdfLineCount = 0;
-            PrintDocument document = new PrintDocument();
-            document.PrintPage += new PrintPageEventHandler(OnPrintPage);
-            document.PrinterSettings.PrinterName = "Microsoft Print to PDF";
-            document.Print();
-            UnityEngine.Debug.Log("Sucessfully Exported PDF File"); 
+                f.fixtureID.ToString(), f.name, definitions[f.fixtureDefintion], f.dmxUniverse.ToString(), f.dmxChannel.ToString()
+            }).ToList();
+            string filePath = ExportPath(".pdf");
+            VRSL_PatchPdfWriter.Write(filePath, this.name, rows);
+            AssetDatabase.Refresh();
+            UnityEngine.Debug.Log("Successfully Exported PDF File: " + filePath);
         }
-#endif
+
         public string ToJsonFile(bool refreshEditor)
         {
             if(CheckForLocalPanel())
@@ -733,12 +546,7 @@ namespace VRSL.EditorScripts
                     }
                     JSONDMXFixtureData_Container jsonContainer = new JSONDMXFixtureData_Container(jsonFixtureData);
                     string json = JsonUtility.ToJson(jsonContainer, true);
-                    string assetPath = AssetDatabase.GetAssetPath(this);
-                    string filePath = Path.Combine(Directory.GetCurrentDirectory(), assetPath);
-                    string targetString = this.name + ".asset";
-                    string newString = this.name + ".json";
-                    filePath = filePath.Replace("/", "\\");
-                    filePath = filePath.Replace(targetString, newString);
+                    string filePath = ExportPath(".json");
                     File.WriteAllText(filePath, json);
                     //UnityEngine.Debug.Log(json);
                     if(refreshEditor)
@@ -807,7 +615,7 @@ namespace VRSL.EditorScripts
             UnitNumber.InnerText = "0";
 
             XmlElement GDTFSpec = doc.CreateElement("GDTFSpec");
-            GDTFSpec.InnerText = data.fixtureDefintion + ".gdtf";
+            GDTFSpec.InnerText = data.fixtureDefinition + ".gdtf";
 
             XmlElement GDTFMode = doc.CreateElement("GDTFMode");
             GDTFMode.InnerText = "Default";
@@ -1544,18 +1352,13 @@ namespace VRSL.EditorScripts
                 }
 
 
-                string assetPath = AssetDatabase.GetAssetPath(this);
-                string filePath = Path.Combine(Directory.GetCurrentDirectory(), assetPath);
-                string targetString = this.name + ".asset";
-                string newString = this.name + ".mvr";   
-                filePath = filePath.Replace("/", "\\");
-                filePath = filePath.Replace(targetString, newString);    
-                using (var fileStream = new FileStream(filePath, FileMode.CreateNew))
+                string filePath = ExportPath(".mvr");
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     using (var archive = new ZipArchive(fileStream, ZipArchiveMode.Create, true))
                     {
                             //CREATE SCENE DESCRIPTION ////////////////////////////////////////
-                            var sceneDescriptionBytes = Encoding.ASCII.GetBytes(GeneralSceneDescriptionXML(jsonFixtureData));
+                            var sceneDescriptionBytes = Encoding.UTF8.GetBytes(GeneralSceneDescriptionXML(jsonFixtureData));
                             var sceneDescriptionName = "GeneralSceneDescription.xml";
                             var sceneDescriptionEntry = archive.CreateEntry(sceneDescriptionName, System.IO.Compression.CompressionLevel.NoCompression);
                             using (var zipStream = sceneDescriptionEntry.Open())
@@ -1576,7 +1379,7 @@ namespace VRSL.EditorScripts
                                 {
                                     using (var defArchive = new ZipArchive(memoryStream, ZipArchiveMode.Create, true))
                                     {
-                                        var descriptionBytes = Encoding.ASCII.GetBytes(FixtureDefinitionXML(fixDefAsset.definitions[i].name, fixDefAsset.definitions[i].channelNames));
+                                        var descriptionBytes = Encoding.UTF8.GetBytes(FixtureDefinitionXML(fixDefAsset.definitions[i].name, fixDefAsset.definitions[i].channelNames));
                                         var descriptionEntry = defArchive.CreateEntry("description.xml", System.IO.Compression.CompressionLevel.NoCompression);
                                         using (var fixDefZipStream = descriptionEntry.Open())
                                         {
@@ -1655,13 +1458,9 @@ namespace VRSL.EditorScripts
                 {
                     settings.ToMVRFile();
                 }
-                if(GUILayout.Button("Export To PDF File (Windows)"))
+                if(GUILayout.Button("Export To PDF File"))
                 {
-#if UNITY_EDITOR_WIN && !UNITY_6000_0_OR_NEWER
                     settings.ToPDF();
-#else
-                    EditorUtility.DisplayDialog("PDF export error", "PDF export is currently a Windows only feature", "OK", "Cancel");
-#endif
                 }
                 if(settings.data != null)
                 {
