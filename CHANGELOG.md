@@ -5,6 +5,7 @@
 - A dark ball or hole appeared in projections when the light was close to the camera's far clipping distance. (AcChosen#17, AcChosen#64)
 - An unrelated OSC message stopped the OSC grid reader and froze Unity when leaving play mode.
 - The OSC grid reader kept its port open after its object was removed or another scene was loaded.
+- Disco balls, and projections set to low quality, were invisible on Android and iOS.
 
 ### Changed
 - Installing Open VRSL removes the original VR Stage Lighting package, because both contain the same assets.

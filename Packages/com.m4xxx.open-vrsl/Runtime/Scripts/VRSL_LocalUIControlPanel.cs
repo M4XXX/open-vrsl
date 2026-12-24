@@ -1137,6 +1137,16 @@ namespace VRSL
                 }
             }
         }
+        //The low quality mode only multiplies the picture, which needs HDR to get brighter. Android and iOS have no HDR,
+        //so the light is added there. Otherwise projections and disco balls would be invisible.
+        int LowQualityBlend()
+        {
+            #if UNITY_ANDROID || UNITY_IOS
+            return 1;
+            #else
+            return 0;
+            #endif
+        }
         void SetBlinderProjectionQuality()
         {
             foreach(Material target in projectionMaterials)
@@ -1160,7 +1170,7 @@ namespace VRSL
                         target.SetOverrideTag("RenderType", "Opaque");
                         target.EnableKeyword("_ALPHATEST_ON");
                         //target.SetInt("_BlendSrc", 0);
-                        target.SetInt("_BlendDst", 0);
+                        target.SetInt("_BlendDst", LowQualityBlend());
                         target.SetInt("_ZWrite", 1);
                         target.SetInt("_AlphaToCoverage", 1);
                         target.SetInt("_RenderMode", 2);
@@ -1192,7 +1202,7 @@ namespace VRSL
                         target.SetOverrideTag("RenderType", "Opaque");
                         target.EnableKeyword("_ALPHATEST_ON");
                         //target.SetInt("_BlendSrc", 0);
-                        target.SetInt("_BlendDst", 0);
+                        target.SetInt("_BlendDst", LowQualityBlend());
                         target.SetInt("_ZWrite", 1);
                         target.SetInt("_AlphaToCoverage", 1);
                         target.SetInt("_RenderMode", 2);
@@ -1224,7 +1234,7 @@ namespace VRSL
                         target.SetOverrideTag("RenderType", "Opaque");
                         target.EnableKeyword("_ALPHATEST_ON");
                         //target.SetInt("_BlendSrc", 0);
-                        target.SetInt("_BlendDst", 0);
+                        target.SetInt("_BlendDst", LowQualityBlend());
                         target.SetInt("_ZWrite", 1);
                         target.SetInt("_AlphaToCoverage", 1);
                         target.SetInt("_RenderMode", 2);
@@ -1255,7 +1265,7 @@ namespace VRSL
                     target.SetOverrideTag("RenderType", "Opaque");
                     target.EnableKeyword("_ALPHATEST_ON");
                     //target.SetInt("_BlendSrc", 0);
-                    target.SetInt("_BlendDst", 0);
+                    target.SetInt("_BlendDst", LowQualityBlend());
                     target.SetInt("_ZWrite", 1);
                     target.SetInt("_AlphaToCoverage", 1);
                     target.SetInt("_RenderMode", 2);
