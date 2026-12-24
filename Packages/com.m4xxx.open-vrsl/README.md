@@ -4,7 +4,36 @@ Stage lighting for VRChat worlds, controlled by DMX or AudioLink.
 
 Open VRSL is an **unofficial community fork** of [VR Stage Lighting (VRSL)](https://github.com/AcChosen/VR-Stage-Lighting) by AcChosen. It is not made or supported by AcChosen. Please report problems with this fork [here](https://github.com/M4XXX/open-vrsl/issues), not in the original project or its Discord.
 
-![Lights in action](https://user-images.githubusercontent.com/107726700/194073714-4685c990-a23b-474d-b2a5-beff83d9e8c8.gif)
+## What's included
+
+DMX lights are controlled live from lighting software. AudioLink lights react to the music without extra software: choose a frequency band and a delay, and use a fixed color, ColorChord, AudioLink theme colors or colors from a texture.
+
+| Fixture | PC | Quest, Android and iOS |
+|---|---|---|
+| **Moving spotlight**<br>DMX, AudioLink<br><br>Moves, zooms and projects gobos (light patterns) with a visible beam. Use it for sharp beams and shapes on the floor or crowd. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/spotlight-pc.jpg" width="320" alt="Moving spotlight on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/spotlight-mobile.jpg" width="320" alt="Moving spotlight on Quest, Android and iOS"> |
+| **Moving washlight**<br>DMX, AudioLink<br><br>Moves and zooms with a wide, soft beam. Use it to fill a stage with color. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/washlight-pc.jpg" width="320" alt="Moving washlight on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/washlight-mobile.jpg" width="320" alt="Moving washlight on Quest, Android and iOS"> |
+| **Laser**<br>DMX, AudioLink<br><br>A cone or flat fan of beams. Set the beam count, thickness, width, length and scrolling. Custom laser meshes are included. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/laser-pc.jpg" width="320" alt="Laser on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/laser-mobile.jpg" width="320" alt="Laser on Quest, Android and iOS"> |
+| **Par light**<br>DMX, AudioLink<br><br>A fixed light with a soft round projection. Use it to color walls, floors and stage edges. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/parlight-pc.jpg" width="320" alt="Par light on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/parlight-mobile.jpg" width="320" alt="Par light on Quest, Android and iOS"> |
+| **Blinder**<br>DMX, AudioLink<br><br>A bright fixed light with a lens flare and a wide projection. Use it to light up the crowd on a drop. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/blinder-pc.jpg" width="320" alt="Blinder on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/blinder-mobile.jpg" width="320" alt="Blinder on Quest, Android and iOS"> |
+| **6x4 strobe**<br>DMX<br><br>A panel of 24 lamps with color and strobe control. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/strobe-pc.jpg" width="320" alt="6x4 strobe on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/strobe-mobile.jpg" width="320" alt="6x4 strobe on Quest, Android and iOS"> |
+| **Flasher**<br>DMX, AudioLink<br><br>A small flash with a lens flare, controlled by one DMX channel. Use many of them for sparkle effects. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/flasher-pc.jpg" width="320" alt="Flasher on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/flasher-mobile.jpg" width="320" alt="Flasher on Quest, Android and iOS"> |
+| **Light bar**<br>DMX, AudioLink<br><br>A glowing bar in one color. Use it to outline stages, booths and trusses. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/lightbar-pc.jpg" width="320" alt="Light bar on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/lightbar-mobile.jpg" width="320" alt="Light bar on Quest, Android and iOS"> |
+| **Multi light bar**<br>DMX<br><br>A bar with one color and 12 lamps that dim separately. Use it for chases and patterns. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/multibar-pc.jpg" width="320" alt="Multi light bar on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/multibar-mobile.jpg" width="320" alt="Multi light bar on Quest, Android and iOS"> |
+| **Disco ball**<br>DMX, AudioLink<br><br>Projects rotating dots onto the whole room, controlled by one DMX channel. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/discoball-pc.jpg" width="320" alt="Disco ball on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/discoball-mobile.jpg" width="320" alt="Disco ball on Quest, Android and iOS"> |
+| **Surface shader example**<br>DMX<br><br>Makes your own meshes glow with DMX, for example signs, screens or floors. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/surface-pc.jpg" width="320" alt="Surface shader example on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/surface-mobile.jpg" width="320" alt="Surface shader example on Quest, Android and iOS"> |
+| **Truss**<br>Static mesh<br><br>A truss piece to hang your fixtures on. The lights in the picture are washlights. | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/truss-pc.jpg" width="320" alt="Truss on PC"> | <img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/truss-mobile.jpg" width="320" alt="Truss on Quest, Android and iOS"> |
+
+The pictures were rendered in Unity from the included prefabs with the same settings. PC uses HDR, bloom and color grading. The mobile pictures use the mobile shaders without HDR and post-processing. They are not screenshots from a headset or phone.
+
+**On mobile, projections and disco balls are much fainter**, because without HDR they can at most double the brightness of the surface they hit. Brighter floors and walls make them easier to see.
+
+Also included:
+
+- **Control panel**: players can change the brightness and quality of each light type. The world creator can lock the quality settings.
+- **DMX grid readers**: horizontal, vertical and legacy grids, up to 9 universes, and an OSC reader to test your show in the Unity editor.
+- **Stencil masks**: box, sphere, cylinder and capsule shapes that hide beams and projections, for example to keep light out of a room.
+- **Export**: your fixture list as JSON, MVR or PDF.
+- **Example scenes** for DMX and AudioLink.
 
 ## Install
 
@@ -34,7 +63,7 @@ You can build the same scene for PC, Android and iOS. The example scenes build f
 | Feature | PC | Android and iOS |
 |---|---|---|
 | Light beams | Yes | Yes, without noise |
-| Projections, disco balls | Yes | Yes, with SDK 3.9.0 or newer |
+| Projections, disco balls | Yes | Yes, but fainter, with SDK 3.9.0 or newer |
 | Projections in mirrors | With a depth light | No |
 
 Your scene needs the VRSL control panel prefab. It requests the depth texture that projections are drawn with. This costs an extra depth pass, so if your world is too heavy on mobile, open **VRSL > Control Panel** and turn off **Use Depth Texture On Android And iOS**. Projections and disco balls are then hidden on mobile only.
