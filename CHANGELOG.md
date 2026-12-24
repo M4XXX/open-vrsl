@@ -1,4 +1,36 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.3
+
+### New
+- Channels used by the GPU readback add-on are included in the saved patch data and in the JSON, MVR and PDF exports. (AcChosen#36)
+- "Remove Empty Materials" in the control panel inspector cleans up all material lists.
+
+### Fixed
+- The last channels of universes 3, 6 and 9 could read the wrong value, and some GPUs also misread channels in the other universes. Channel positions no longer depend on how a GPU rounds numbers.
+- In extended universe mode, strobes in universes 4 to 9 followed the strobe channels of universes 1 to 3.
+- DMX lasers scrolled faster and faster the longer an instance was open. The speed now only depends on the DMX channel.
+- Gobo spin and laser scroll stay smooth on Android and iOS after an instance has been open for a long time.
+- PC mirrors no longer show broken projections in worlds without a depth light.
+- Changing one setting with several DMX fixtures selected overwrote all their other settings, including the DMX channels.
+- Reading `ConeLength` or `MaxConeLength` of a DMX fixture from a script crashed the script.
+- `_GetDMXChannel` and `_GetUniverse` returned 0 in the built world for fixtures in legacy sector mode.
+- The control panel keeps working when sliders, labels, materials or render textures are removed from it.
+- Control panel window: typed pan and tilt ranges are applied, laser cone flatness is saved, and copy and paste includes the texture sampling, theme color and delay settings.
+- "Auto Assign Fixture IDs" and "Set Volumetric Mesh Quality" work with unpacked fixtures and missing meshes.
+- Patch exports use the correct address for fixtures in legacy sector mode, and work with a removed fixture type.
+- "Generate Unique VRSL Materials" includes inactive objects and objects with several materials, and can be undone.
+- Fixed a missing shader, a missing material and missing scripts in the legacy par light, the custom laser and the DMX texture reader prefabs.
+- The lens flare of 1 channel flashers used the channel after the flasher's own, so it depended on the neighbouring fixture.
+- Spawning an AudioLink light bar with GI prefabs turned on created the vertical DMX version.
+- URP: the 12 channel bar failed to compile for VR, and two surface shaders took smoothness from the metallic channel.
+- The DMX GI add-on is found on macOS and Linux.
+
+### Changed
+- DMX lasers scroll at the speed they used to reach after about 30 minutes. Adjust "Scroll Offset" in the laser material if you want it faster or slower.
+- Script reloads no longer wait for the Unity package manager, and the control panel window searches large scenes faster.
+- The menu "VRSL > Utilties" is now called "VRSL > Utilities".
+- The package lists Unity 2022.3 as its minimum version.
+
 ## 3.0.0-beta.2
 
 ### New

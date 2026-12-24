@@ -1,7 +1,7 @@
 {
   "name": "com.m4xxx.open-vrsl",
   "displayName": "Open VRSL",
-  "version": "3.0.0-beta.2",
+  "version": "3.0.0-beta.3",
   "description": "Unofficial community fork of VR Stage Lighting (VRSL) by AcChosen. Shaders, UdonSharp scripts, models and prefabs for DMX and AudioLink controlled stage lighting in VRChat.",
   "author": {
     "name": "M4XXX",
@@ -17,7 +17,7 @@
   "legacyFiles": {},
   "hideInEditor": false,
   "license": "MIT",
-  "unity": "2019.4",
+  "unity": "2022.3",
   "changelogUrl": "https://github.com/M4XXX/open-vrsl/blob/main/CHANGELOG.md",
   "documentationUrl": "https://github.com/M4XXX/open-vrsl#readme",
   "licensesUrl": "https://github.com/M4XXX/open-vrsl/blob/main/LICENSE"

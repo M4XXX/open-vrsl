@@ -45,7 +45,7 @@ Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. 
 
 ## Export your DMX patch
 
-Use **VRSL > Save Patch Data**, then **VRSL > Export** to write the fixture list as JSON, MVR or PDF. Fixtures from the GPU readback add-on are not included yet.
+Use **VRSL > Save Patch Data**, then **VRSL > Export** to write the fixture list as JSON, MVR or PDF. Channels used by the GPU readback add-on are included.
 
 ## Documentation
 
