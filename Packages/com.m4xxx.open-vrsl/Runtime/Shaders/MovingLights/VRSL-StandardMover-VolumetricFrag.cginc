@@ -270,7 +270,7 @@ half4 VolumetricLightingBRDF(v2f i, fixed facePos)
 			#ifndef _POTATO_MODE_ON
 				//Generate 2D noise texture, add scroll effect, and map to cone.
 				#ifdef _2D_NOISE_ON
-					half2 texUV = i.uv2;
+					float2 texUV = i.uv2;
 					half3 baseWorldPos = unity_ObjectToWorld._m03_m13_m23;
 					texUV.x += baseWorldPos.z;
 					texUV.y += baseWorldPos.x;

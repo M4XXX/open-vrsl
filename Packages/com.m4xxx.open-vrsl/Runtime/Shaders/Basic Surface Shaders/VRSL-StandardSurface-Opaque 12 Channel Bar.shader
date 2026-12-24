@@ -139,7 +139,7 @@
             {
                 #if defined(UNIVERSAL_RENDER_PIPELINE)
                 UNITY_SETUP_INSTANCE_ID(input);
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(iinput);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 // Sample textures
                 half4 baseMap = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 half4 metallicSmoothness = SAMPLE_TEXTURE2D(_MetallicSmoothness, sampler_MetallicSmoothness, input.uv);
@@ -170,7 +170,7 @@
 
                 // Metallic in R channel, Smoothness in A channel (standard convention)
                 surfaceData.metallic = metallicSmoothness.r * _Metallic;
-                surfaceData.smoothness = metallicSmoothness.r * _Glossiness;
+                surfaceData.smoothness = metallicSmoothness.a * _Glossiness;
 
                 // Albedo comes from a texture tinted by color
                 float2 emUV = TRANSFORM_TEX(input.uv, _EmissionMask);

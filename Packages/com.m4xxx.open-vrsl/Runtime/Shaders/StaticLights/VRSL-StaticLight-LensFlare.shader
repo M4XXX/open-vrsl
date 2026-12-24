@@ -213,8 +213,7 @@
                 uint dmx = getDMXChannel();
                 float intensity = 0.0f;
                 #if _1CH_MODE
-                half4 e = IF(isDMX() == 1, getValueAtCoords(dmx+1, _Udon_DMXGridRenderTexture) * getEmissionColor(),
-                    getEmissionColor());
+                half4 e = getEmissionColor(); //The only channel is the intensity, which is applied below.
                 intensity = GetDMXChannel(dmx);
                 #elif _4CH_MODE
                     float4 DMXcol = getEmissionColor();
@@ -559,7 +558,7 @@
                 uint dmx = getDMXChannel();
                 float intensity = 0.0f;
                 #if _1CH_MODE
-                    half4 e =IF(isDMX() == 1, getValueAtCoords(dmx+1, _Udon_DMXGridRenderTexture) * getEmissionColor(), getEmissionColor());
+                    half4 e = getEmissionColor(); //The only channel is the intensity, which is applied below.
                     intensity = GetDMXChannel(dmx);
                 #elif _4CH_MODE
                     float4 DMXcol = getEmissionColor();

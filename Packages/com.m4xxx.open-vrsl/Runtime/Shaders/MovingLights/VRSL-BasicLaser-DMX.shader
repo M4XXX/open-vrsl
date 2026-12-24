@@ -213,10 +213,10 @@
                 //LOCALROTXY IS COMBINED ROTATION
             }
 
-            half GetSpin(uint DMXChannel)
+            float GetSpin(uint DMXChannel)
             {
                 half status = getValueAtCoords(DMXChannel, _Udon_DMXGridRenderTexture);
-                half phase = getValueAtCoordsRaw(DMXChannel, _Udon_DMXGridSpinTimer);
+                float phase = getValueAtCoordsRaw(DMXChannel, _Udon_DMXGridSpinTimer);
                 //phase = checkPanInvertY() == 1 ? -phase : phase;
                 return status > 0.5 ? -phase : phase;
             }
@@ -277,7 +277,7 @@
 
                 o.flatnessBeamCountSpinThickness.x = lerp(0,1.999,getValueAtCoords(dmx+ (uint) 4, _Udon_DMXGridRenderTexture)); //5
                 o.flatnessBeamCountSpinThickness.y = lerp(4,68,getValueAtCoords(dmx+ (uint) 5, _Udon_DMXGridRenderTexture));//6
-                o.flatnessBeamCountSpinThickness.z = GetSpin(dmx+ (uint) 6) * _ScrollOffset; //7
+                o.flatnessBeamCountSpinThickness.z = frac(GetSpin(dmx+ (uint) 6) * _ScrollOffset * 3600.0); //7
                 o.flatnessBeamCountSpinThickness.w = lerp(0.0005, 0.05,getValueAtCoords(dmx+ (uint) 11, _Udon_DMXGridRenderTexture)); //12
                 o.rgbIntensity.x = getValueAtCoords(dmx+ (uint) 7, _Udon_DMXGridRenderTexture); //8 
                 o.rgbIntensity.y = getValueAtCoords(dmx+ (uint) 8, _Udon_DMXGridRenderTexture); //9
@@ -314,12 +314,12 @@
                 color = color * i.rgbIntensity.w;
                 fixed4 col = half4(1,1,1,1);
                 fixed4 alphaMask = tex2D(_MainTex, i.uv2);
-                half2 laserUV = i.uv2;
+                float2 laserUV = i.uv2;
                 col *= color;
 
                 //Draw Beams
-                half scroll = IF(isDMX() > 0, i.flatnessBeamCountSpinThickness.z, getScrollSpeed());
-                laserUV.x += _Time.y * scroll;
+                //The DMX value is a finished position, the timer texture already adds up the time.
+                laserUV.x += isDMX() > 0 ? i.flatnessBeamCountSpinThickness.z : frac(_Time.y * getScrollSpeed());
                 half beamcount = IF(isDMX() > 0, round(i.flatnessBeamCountSpinThickness.y), getLaserCount());
                 laserUV.x = frac(laserUV.x * beamcount);
                 laserUV.x = laserUV.x - 0.5;
@@ -552,10 +552,10 @@
                 //LOCALROTXY IS COMBINED ROTATION
             }
 
-            half GetSpin(uint DMXChannel)
+            float GetSpin(uint DMXChannel)
             {
                 half status = getValueAtCoords(DMXChannel, _Udon_DMXGridRenderTexture);
-                half phase = getValueAtCoordsRaw(DMXChannel, _Udon_DMXGridSpinTimer);
+                float phase = getValueAtCoordsRaw(DMXChannel, _Udon_DMXGridSpinTimer);
                 //phase = checkPanInvertY() == 1 ? -phase : phase;
                 return status > 0.5 ? -phase : phase;
             }
@@ -620,7 +620,7 @@
 
                 o.flatnessBeamCountSpinThickness.x = lerp(0,1.999,getValueAtCoords(dmx+ (uint) 4, _Udon_DMXGridRenderTexture)); //5
                 o.flatnessBeamCountSpinThickness.y = lerp(4,68,getValueAtCoords(dmx+ (uint) 5, _Udon_DMXGridRenderTexture));//6
-                o.flatnessBeamCountSpinThickness.z = GetSpin(dmx+ (uint) 6) * _ScrollOffset; //7
+                o.flatnessBeamCountSpinThickness.z = frac(GetSpin(dmx+ (uint) 6) * _ScrollOffset * 3600.0); //7
                 o.flatnessBeamCountSpinThickness.w = lerp(0.0005, 0.05,getValueAtCoords(dmx+ (uint) 11, _Udon_DMXGridRenderTexture)); //12
                 o.rgbIntensity.x = getValueAtCoords(dmx+ (uint) 7, _Udon_DMXGridRenderTexture); //8 
                 o.rgbIntensity.y = getValueAtCoords(dmx+ (uint) 8, _Udon_DMXGridRenderTexture); //9
@@ -659,12 +659,12 @@
                 color = color * i.rgbIntensity.w;
                 fixed4 col = half4(1,1,1,1);
                 fixed4 alphaMask = tex2D(_MainTex, i.uv2);
-                half2 laserUV = i.uv2;
+                float2 laserUV = i.uv2;
                 col *= color;
 
                 //Draw Beams
-                half scroll = IF(isDMX() > 0, i.flatnessBeamCountSpinThickness.z, getScrollSpeed());
-                laserUV.x += _Time.y * scroll;  
+                //The DMX value is a finished position, the timer texture already adds up the time.
+                laserUV.x += isDMX() > 0 ? i.flatnessBeamCountSpinThickness.z : frac(_Time.y * getScrollSpeed());
                 half beamcount = IF(isDMX() > 0, round(i.flatnessBeamCountSpinThickness.y), getLaserCount());
                 laserUV.x = frac(laserUV.x * beamcount);
                 laserUV.x = laserUV.x - 0.5;
