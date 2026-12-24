@@ -167,6 +167,7 @@
                  #endif
 
                  float depth = CorrectedLinearEyeDepth(sceneZ, depthdirect.w);
+                 if(VRSL_BEHIND_PROJECTION(depth, i.vertex)) { return float4(0,0,0,0); }
                  i.ray = i.ray * (_ProjectionParams.z / i.ray.z);
                  depth = Linear01Depth((1.0 - (depth * _ZBufferParams.w)) / (depth * _ZBufferParams.z));
                  float3 wpos = mul(unity_CameraToWorld, float4(i.ray * depth, 1)).xyz;
@@ -337,6 +338,7 @@
                         return half4(0,0,0,0);
                         
                 float depth = CorrectedLinearEyeDepth(sceneZ, depthdirect.w);
+                if(VRSL_BEHIND_PROJECTION(depth, i.vertex)) { return float4(0,0,0,0); }
                 i.ray = i.ray * (_ProjectionParams.z / i.ray.z); 
                 depth = Linear01Depth((1.0 - (depth * _ZBufferParams.w)) / (depth * _ZBufferParams.z));
                 float3 wpos = mul(unity_CameraToWorld, float4(i.ray * depth, 1)).xyz;

@@ -146,8 +146,22 @@ float _Udon_VRSLNoDepth, _Udon_VRSLNoMirrorDepth, _VRChatMirrorMode;
     //On PC, mirrors only have their own depth texture when there is a depth light in the scene.
     #define VRSL_DEPTH_AVAILABLE (_Udon_VRSLNoMirrorDepth < 0.5 || _VRChatMirrorMode < 0.5)
 #endif
+//Moves projection geometry just in front of the far plane. Otherwise the end of a projection is cut off when it is
+//farther away than the camera can see, which leaves a dark hole. Use VRSL_BEHIND_PROJECTION in the fragment shader.
+inline float4 VRSLProjectionPosition(float4 clipPos)
+{
+    float nearOffset = 0.01 * _ProjectionParams.y;
+    #if UNITY_REVERSED_Z
+        clipPos.z = nearOffset;
+    #else
+        clipPos.z = clipPos.w - nearOffset;
+    #endif
+    return clipPos;
+}
+//True if the scene is farther away than the projection geometry, so it is outside of the projection.
+#define VRSL_BEHIND_PROJECTION(sceneEyeDepth, clipPos) ((sceneEyeDepth) > (clipPos).w)
 //Collapses depth based geometry when there is no depth to project onto.
-#define VRSL_REQUIRE_DEPTH(clipPos) if(!VRSL_DEPTH_AVAILABLE) { clipPos = float4(0,0,0,0); }
+#define VRSL_REQUIRE_DEPTH(clipPos) clipPos = VRSL_DEPTH_AVAILABLE ? VRSLProjectionPosition(clipPos) : float4(0,0,0,0);
 sampler2D _LightMainTex, _ProjectionMainTex;
 float4 _LightMainTex_ST;
 float _ProjectionUVMod, _UseWorldNorm, _ProjectionRotation, _ProjectionUVMod2, _ProjectionUVMod3, _ProjectionUVMod4, _ProjectionUVMod5, _ProjectionUVMod6, _ProjectionUVMod7, _ProjectionUVMod8;

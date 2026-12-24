@@ -102,6 +102,7 @@
                         return float4(0,0,0,1);
                 //Convert to Corrected LinearEyeDepth by DJ Lukis
                 float depth = CorrectedLinearEyeDepth(sceneZ, direction.w);
+                if(VRSL_BEHIND_PROJECTION(depth, i.pos)) { return float4(0,0,0,0); }
 
                 //Convert from Corrected Linear Eye Depth to Linear01Depth
                 //Credit: https://www.cyanilux.com/tutorials/depth/#eye-depth
