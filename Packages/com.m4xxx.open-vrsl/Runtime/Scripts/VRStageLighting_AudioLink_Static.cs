@@ -108,7 +108,7 @@ namespace VRSL
 
 
         [SerializeField, FieldChangeCallback(nameof(ColorTextureSampling)),
-         Tooltip("Check this box if you wish to sample seperate texture for the color. The color will be influenced by the intensity of the original emission color! The texture is set in the shader itself.")
+         Tooltip("Check this box if you wish to sample separate texture for the color. The color will be influenced by the intensity of the original emission color! The texture is set in the shader itself.")
         ]
         private bool enableColorTextureSampling;
 
