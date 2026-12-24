@@ -74,6 +74,8 @@ public class VRSLInspector : ShaderGUI
     MaterialProperty _MaxConeLength = null;
     MaterialProperty _ConeSync = null;
     MaterialProperty _FixutreIntensityMultiplier = null;
+    MaterialProperty _LampPattern = null;
+    MaterialProperty _LampDelay = null;
 
     MaterialProperty _FixtureBaseRotationY = null;
 
@@ -1032,6 +1034,16 @@ public class VRSLInspector : ShaderGUI
             matEditor.ShaderProperty(_CurveMod, new GUIContent("Light Intensity Curve Modifier", "Curve modifier for light intensity."));
             matEditor.ShaderProperty(_FixtureMaxIntensity, new GUIContent("Lens Max Brightness", "General slider for adjusting the max brightness of the lens"));
             matEditor.ShaderProperty(_FixutreIntensityMultiplier, new GUIContent ("Intensity Multiplier", "Multiplier for the lens brightness. Good for adjusting to increase bloom"));
+            if(_LampPattern != null)
+            {
+                matEditor.ShaderProperty(_LampPattern, new GUIContent("Lamp Pattern", "Only for bars with 12 separate lamps, such as the multi light bar.\n\nChase: the sound runs along the bar.\nFrom The Center: the sound runs from the center to both ends.\nLevel Meter: louder sound lights up more lamps.\nBass To Treble: three lamps for each frequency band."));
+                if(_LampPattern.floatValue == 1 || _LampPattern.floatValue == 2)
+                {
+                    EditorGUI.indentLevel++;
+                    matEditor.ShaderProperty(_LampDelay, new GUIContent("Lamp Delay", "How much later each lamp reacts than the one before it. Higher is slower."));
+                    EditorGUI.indentLevel--;
+                }
+            }
             matEditor.EnableInstancingField();
             matEditor.RenderQueueField();
             EditorGUI.indentLevel--;

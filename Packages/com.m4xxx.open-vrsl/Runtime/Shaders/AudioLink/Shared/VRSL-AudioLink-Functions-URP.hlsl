@@ -216,6 +216,28 @@ float GetAudioReactAmplitude()
     }
 }
 
+//Patterns for bars with 12 lamps side by side in the emission mask, such as the multi light bar.
+//0 = off, 1 = chase, 2 = from the center, 3 = level meter, 4 = bass to treble
+float _LampPattern, _LampDelay;
+float GetLampAmplitude(float2 uv)
+{
+    float amplitude = GetAudioReactAmplitude();
+    if(_LampPattern > 0.5 && checkIfAudioLink() > 0)
+    {
+        float lamp = clamp(floor(uv.x * 12.22 - 0.155), 0.0, 11.0);
+        float lampDelay = 0.0;
+        float band = getBand();
+        if(_LampPattern < 1.5) { lampDelay = lamp * _LampDelay; }
+        else if(_LampPattern < 2.5) { lampDelay = (abs(lamp - 5.5) - 0.5) * _LampDelay; }
+        else if(_LampPattern > 3.5) { band = floor(lamp / 3.0); }
+        amplitude = AudioLinkLerp3_g5(band, min(getDelay() + lampDelay, 126.0));
+        if(_LampPattern > 2.5 && _LampPattern < 3.5) { amplitude = saturate(amplitude * 12.0 - lamp); }
+        else { amplitude *= amplitude; } //more contrast between neighboring lamps
+        amplitude *= getBandMultiplier();
+    }
+    return amplitude;
+}
+
 float4 GetColorChordLight()
 {
     return AudioLinkData(ALPASS_CCLIGHTS).rgba;

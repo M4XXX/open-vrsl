@@ -5155,6 +5155,10 @@ MonoBehaviour:
   - {fileID: 2100000, guid: eaae179237f65574bae7399376889d0a, type: 2}
   - {fileID: 2100000, guid: f5f7c06367e781b4dabd4ca8c426e21d, type: 2}
   - {fileID: 2100000, guid: f5c9d7150b2d1804599f42324e39f040, type: 2}
+  - {fileID: 2100000, guid: 61ddc78adeb51de78a24b4715fcf34c8, type: 2}
+  - {fileID: 2100000, guid: 0dae2188c8c0aeb5ab5b18e9f0953bfa, type: 2}
+  - {fileID: 2100000, guid: 8f8abecb1493acb698d753337df24d35, type: 2}
+  - {fileID: 2100000, guid: c3a47404bdab7702baaf2cbd9fbaa0b1, type: 2}
   volumetricMaterials:
   - {fileID: 2100000, guid: f655f58706b465b499a323489898bcab, type: 2}
   - {fileID: 2100000, guid: 547d40805583e1c458aa8baf22f77ba5, type: 2}

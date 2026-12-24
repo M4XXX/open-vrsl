@@ -1,4 +1,9 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.5
+
+### New
+- AudioLink version of the multi light bar. Place the prefab and choose one of four lamp patterns with its material: chase, from the center, level meter or bass to treble.
+
 ## 3.0.0-beta.4
 
 ### Fixed

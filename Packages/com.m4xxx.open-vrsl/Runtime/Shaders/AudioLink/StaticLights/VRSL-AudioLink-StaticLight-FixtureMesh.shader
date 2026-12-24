@@ -34,6 +34,8 @@
          _BandMultiplier("Band Multiplier", Range(1, 15)) = 1
          _Delay("Delay", Float) = 0
          _NumBands("Num Bands", Float) = 4
+         [Enum(Off,0,Chase,1,From The Center,2,Level Meter,3,Bass To Treble,4)] _LampPattern("Lamp Pattern (12 Lamp Bars Only)", Float) = 0
+         _LampDelay("Lamp Delay", Range(0, 11)) = 4
          _AudioSpectrum("AudioSpectrum", 2D) = "black" {}
         _FinalIntensity("Final Intensity", Range(0,1)) = 1
         _GlobalIntensity("Global Intensity", Range(0,1)) = 1
@@ -208,7 +210,7 @@
                 half4(_FixtureMaxIntensity * 2, _FixtureMaxIntensity * 2, _FixtureMaxIntensity * 2, 1));
                 e *= SAMPLE_TEXTURE2D(_EmissionMask, sampler_EmissionMask, input.uv).r;
                 e *= _FixutreIntensityMultiplier;
-                half3 emission = (e.rgb * _FixtureMaxIntensity) * GetAudioReactAmplitude();
+                half3 emission = (e.rgb * _FixtureMaxIntensity) * GetLampAmplitude(input.uv);
                 emission = (emission * getGlobalIntensity()) * getFinalIntensity();
                 emission = emission * _UniversalIntensity;
 
@@ -475,7 +477,7 @@
             e = clamp(e, half4(0,0,0,1), half4(_FixtureMaxIntensity*2,_FixtureMaxIntensity*2,_FixtureMaxIntensity*2,1));
             e *= tex2D(_EmissionMask, IN.uv_MainTex).r;
             e*= _FixutreIntensityMultiplier;
-            o.Emission = (e.rgb * _FixtureMaxIntensity) * GetAudioReactAmplitude();
+            o.Emission = (e.rgb * _FixtureMaxIntensity) * GetLampAmplitude(IN.uv_MainTex);
             o.Emission = (o.Emission * getGlobalIntensity()) * getFinalIntensity();
             o.Emission = o.Emission * _UniversalIntensity;
             // Metallic and smoothness come from slider variables

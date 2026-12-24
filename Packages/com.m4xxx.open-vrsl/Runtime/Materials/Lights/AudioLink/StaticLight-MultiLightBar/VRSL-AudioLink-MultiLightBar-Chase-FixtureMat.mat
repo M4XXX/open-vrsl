@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRSL-AudioLink-MultiLightBar-Chase-FixtureMat
+  m_Shader: {fileID: 4800000, guid: bc962dcf588680b47b0384ddabe83e24, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 1
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AudioSpectrum:
+        m_Texture: {fileID: 8600000, guid: a4ea854836fbd3747b614c334c0182d8, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMask:
+        m_Texture: {fileID: 2800000, guid: b8d795ca37221f149a059ceb047a43de, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 4b156bec52a041744bce7376441a23fb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 30883d403f58448469709a65b0f45736, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OSCGridRenderTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OSCGridRenderTextureRAW:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OSCGridStrobeTimer:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SamplingTexture:
+        m_Texture: {fileID: 2800000, guid: ba9a307ceadf5564683f0e0af8af748c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Band: 0
+    - _BandMultiplier: 4.74
+    - _CurveMod: 5
+    - _Delay: 0
+    - _EnableAudioLink: 0
+    - _EnableColorChord: 0
+    - _EnableColorTextureSample: 0
+    - _EnableOSC: 0
+    - _EnableSpin: 0
+    - _EnableStrobe: 0
+    - _EnableThemeColorSampling: 0
+    - _FinalIntensity: 1
+    - _FixtureMaxIntensity: 1.5
+    - _FixutreIntensityMultiplier: 1
+    - _GlobalIntensity: 1
+    - _GlobalIntensityBlend: 1
+    - _Glossiness: 0.435
+    - _LampDelay: 4
+    - _LampPattern: 1
+    - _Metallic: 0.275
+    - _NumBands: 4
+    - _RenderTextureMultiplier: 2
+    - _Sector: 0
+    - _StrobeFreq: 1
+    - _TextureColorSampleX: 0.5
+    - _TextureColorSampleY: 0.5
+    - _ThemeColorTarget: 0
+    - _UniversalIntensity: 0.8
+    - _UseRawGrid: 0
+    - _UseTraditionalSampling: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Emission: {r: 11.984314, g: 11.984314, b: 11.984314, a: 3}
+  m_BuildTextureStacks: []
