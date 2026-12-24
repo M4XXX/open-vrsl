@@ -19,12 +19,12 @@ You need Unity 2022.3 and the VRChat Worlds SDK, version 3.9.0 or newer for the 
 The two packages contain the same assets, so they cannot be installed side by side.
 
 1. Back up your project and close Unity.
-2. Remove **VR Stage Lighting** in VCC.
-3. Add **Open VRSL**, then open the project.
+2. Add **Open VRSL**. This removes **VR Stage Lighting** from the project. If it is still listed, remove it yourself.
+3. Open the project.
 
 Your scenes, prefabs and materials keep their references. Two things to watch for:
 
-- **Add-ons** that depend on `com.acchosen.vr-stage-lighting`, such as VRSL GI, can install the original again. They are not supported yet.
+- **Add-ons** that depend on `com.acchosen.vr-stage-lighting`, such as VRSL GI, are not supported yet.
 - **Custom shaders** that include files from `Packages/com.acchosen.vr-stage-lighting/` need the path `Packages/com.m4xxx.open-vrsl/`.
 
 ## Android and iOS
@@ -41,7 +41,7 @@ Your scene needs the VRSL control panel prefab. It requests the depth texture th
 
 ### Do I still need the depth light?
 
-Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. If a dark ball appears under your world, remove the depth light.
+Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. If a dark ball still appears under your world, remove the depth light.
 
 ## Export your DMX patch
 

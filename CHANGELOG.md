@@ -1,4 +1,20 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.4
+
+### Fixed
+- A dark ball or hole appeared in projections when the light was close to the camera's far clipping distance. (AcChosen#17, AcChosen#64)
+- An unrelated OSC message stopped the OSC grid reader and froze Unity when leaving play mode.
+- The OSC grid reader kept its port open after its object was removed or another scene was loaded.
+
+### Changed
+- Installing Open VRSL removes the original VR Stage Lighting package, because both contain the same assets.
+- The download is about half the size. The demo GIFs moved from the package to the repository.
+- Fixture textures use up to 1024 pixels on Android and iOS, and support mipmap streaming.
+- Lower memory use: textures and fixture meshes no longer keep a second copy for scripts.
+- AudioLink lasers are drawn with GPU instancing.
+- Material inspectors and the OSC grid reader do less work per frame.
+- Needs AudioLink 1.2.0 or newer. (AcChosen#29)
+
 ## 3.0.0-beta.3
 
 ### New
