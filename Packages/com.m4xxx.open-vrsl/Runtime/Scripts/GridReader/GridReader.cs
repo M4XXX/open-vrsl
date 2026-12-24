@@ -39,6 +39,7 @@ namespace VRSL
 
         Color[] _Buf;
         bool[] _NeedsUpdate;
+        readonly Color[] _Block = new Color[256];
 
         private int _yLim = 67;
         private int _xLim = 13;
@@ -82,13 +83,21 @@ namespace VRSL
                 HandleOscPacket callback = delegate (OscPacket packet)
                 {
                     int[] _pktData = new int[4];
-                    if (_ExpandedUniverseSupport)
-                        TekView.TekParse.ParseExpandedMode(packet, ref _pktData, _OSCPrefix);
-                    else
-                        TekView.TekParse.ParseStandardMode(packet, ref _pktData, _OSCPrefix);
+                    // Runs inside of SharpOSC. An exception here would stop it for good and freeze Unity when it is closed.
+                    try
+                    {
+                        if (_ExpandedUniverseSupport)
+                            TekView.TekParse.ParseExpandedMode(packet, ref _pktData, _OSCPrefix);
+                        else
+                            TekView.TekParse.ParseStandardMode(packet, ref _pktData, _OSCPrefix);
+                    }
+                    catch (Exception)
+                    {
+                        return; // not a message of the grid node
+                    }
 
 
-                    if (_pktData[0] > _Buf.Length) return; // safety return to halt crashing, should cut it to last full channel in DMX-pixel space
+                    if (_pktData[0] < 1 || _pktData[0] > _Buf.Length) return; // ignore other OSC messages and channels outside of the grid
 
                 if (_ExpandedUniverseSupport)
                     {
@@ -132,12 +141,15 @@ namespace VRSL
 
         }
 
-        private void OnApplicationQuit()
+        // Also runs when play mode ends or another scene is loaded, so the port is free again.
+        private void OnDestroy()
         {
+            if (_Listener == null) return;
             try
             {
                 Debug.Log("GridReader Exit");
                 _Listener.Close();
+                _Listener = null;
             } catch (Exception e)
             {
                 Debug.LogError("GridReader failed to close?");
@@ -148,7 +160,7 @@ namespace VRSL
         private void Update()
         {
             try{
-            Color[] data = new Color[256];
+            bool changed = false;
             int index = 0;
             if (_IsVertical)
             {
@@ -159,8 +171,9 @@ namespace VRSL
                         if (_NeedsUpdate[index])
                         {
                             _NeedsUpdate[index] = false;
-                            for (int datInd = 0; datInd < 256; datInd++) data[datInd] = _Buf[index];
-                            _DataBuffer.SetPixels(16 * x, (16 * y), 16, 16, data, 0);
+                            changed = true;
+                            for (int datInd = 0; datInd < 256; datInd++) _Block[datInd] = _Buf[index];
+                            _DataBuffer.SetPixels(16 * x, (16 * y), 16, 16, _Block, 0);
                         }
                         index++;
                     }
@@ -174,14 +187,15 @@ namespace VRSL
                         if (_NeedsUpdate[index])
                         {
                             _NeedsUpdate[index] = false;
-                            for (int datInd = 0; datInd < 256; datInd++) data[datInd] = _Buf[index];
-                            _DataBuffer.SetPixels(16 * x, (16 * y), 16, 16, data, 0);
+                            changed = true;
+                            for (int datInd = 0; datInd < 256; datInd++) _Block[datInd] = _Buf[index];
+                            _DataBuffer.SetPixels(16 * x, (16 * y), 16, 16, _Block, 0);
                         }
                         index++;
                     }
                 }
             }
-            _DataBuffer.Apply();
+            if (changed) _DataBuffer.Apply();
             }
             catch(Exception e)
             {
