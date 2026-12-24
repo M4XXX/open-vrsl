@@ -19,8 +19,15 @@ def manifest():
     return json.loads((PKG / "package.json").read_text(encoding="utf-8"))
 
 
+# Shaders, materials and meshes used by the package's own assets.
+REFERENCE = re.compile(r"(?:m_Shader:|m_Mesh:|^  -) \{fileID: (?:4800000|2100000|43\d+), guid: ([0-9a-f]{32})", re.M)
+# Assets of other packages that may be used: guid -> name.
+EXTERNAL = {"800ac19e081327c428ab1d841d74a192": "AudioLink: AudioLinkAmplify_4Band.shader"}
+
+
 def validate():
     errors, guids = [], {}
+    used = []
     m = manifest()
     if m["name"] != ID:
         errors.append(f"package.json name is {m['name']}, expected {ID}")
@@ -52,6 +59,11 @@ def validate():
             for inc in re.findall(rf'^\s*#include "Packages/{re.escape(ID)}/([^"]+)"', text, re.M):
                 if not (PKG / inc).exists():
                     errors.append(f"{rel} includes missing file {inc}")
+        if p.suffix in {".mat", ".prefab", ".unity"}:
+            used += [(rel, g) for g in REFERENCE.findall(p.read_text(encoding="utf-8"))]
+    for rel, g in sorted(set(used), key=str):
+        if g not in guids and g not in EXTERNAL and not g.startswith("0000000000000000"):
+            errors.append(f"{rel} uses a missing shader, material or mesh: {g}")
     if errors:
         sys.exit("\n".join(errors))
     print(f"{ID} {m['version']}: {len(guids)} assets OK")
