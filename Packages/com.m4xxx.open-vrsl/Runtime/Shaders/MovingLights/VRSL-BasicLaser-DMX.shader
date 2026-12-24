@@ -30,7 +30,7 @@
         _InternalShine ("Internal Shine Strength", Range(0,5)) = 1
          _InternalShineLength ("Internal Shine Length", Range(0.001,500)) = 12.1
         _Scroll ("Scroll", Range(-1, 1)) = 1
-        _ScrollOffset ("Scroll Offset", Range(0.00001, 0.00003)) = 0.00001
+        _ScrollOffset ("Scroll Offset", Range(0.0, 0.0001)) = 0.00001
         
         
         // [NoScaleOffset] _Udon_DMXGridRenderTexture("DMX Grid Render Texture (RAW Unsmoothed)", 2D) = "white" {}
