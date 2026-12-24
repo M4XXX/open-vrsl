@@ -24,9 +24,11 @@ namespace VRSL
 #if UDONSHARP
         void Update() 
         {
-            if (Networking.GetOwner(this.gameObject) != null && followOwner)
+            if (!followOwner) { return; }
+            VRCPlayerApi owner = Networking.GetOwner(this.gameObject);
+            if (Utilities.IsValid(owner))
             {
-                this.transform.position = Networking.GetOwner(this.gameObject).GetPosition();
+                this.transform.position = owner.GetPosition();
             }
         }
 #endif

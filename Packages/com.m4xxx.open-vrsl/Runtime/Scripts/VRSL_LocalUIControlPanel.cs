@@ -210,6 +210,8 @@ namespace VRSL
 
         [Tooltip("Shows projections, disco balls and soft beam edges on Android and iOS. Renders the scene depth in an extra pass, so turn this off if your world is too heavy on mobile.")]
         public bool enableDepthOnMobile = true;
+        [HideInInspector] //Set for every build by VRSL_DepthLightCheck.
+        public bool hasDepthLight = true;
 
         [SerializeField, FieldChangeCallback(nameof(GlobalDisableStrobe))]
         private bool _globalDisableStrobe = false;
@@ -245,7 +247,7 @@ namespace VRSL
         {
             foreach(CustomRenderTexture rt in DMX_CRTS_Legacy)
             {
-                if(rt == null){continue;}
+                if(rt == null || rt.material == null){continue;}
                 if(rt.name.Contains("Strobe") && rt.material.HasProperty("_DisableStrobe"))
                 {
                     rt.material.SetFloat("_DisableStrobe",GlobalDisableStrobe ? 1f : 0f);
@@ -253,7 +255,7 @@ namespace VRSL
             }       
             foreach(CustomRenderTexture rt in DMX_CRTS_Horizontal)
             {
-                if(rt == null){continue;}
+                if(rt == null || rt.material == null){continue;}
                 if(rt.name.Contains("Strobe") && rt.material.HasProperty("_DisableStrobe"))
                 {
                     rt.material.SetFloat("_DisableStrobe",GlobalDisableStrobe ? 1f : 0f);
@@ -261,7 +263,7 @@ namespace VRSL
             }        
             foreach(CustomRenderTexture rt in DMX_CRTS_Vertical)
             {
-                if(rt == null){continue;}
+                if(rt == null || rt.material == null){continue;}
                 if(rt.name.Contains("Strobe") && rt.material.HasProperty("_DisableStrobe"))
                 {
                     rt.material.SetFloat("_DisableStrobe",GlobalDisableStrobe ? 1f : 0f);
@@ -282,12 +284,12 @@ namespace VRSL
 
         void ReduceInGameInterpolation()
         {
-            if(sperateInGameInterpolationSpeed)
+            if(sperateInGameInterpolationSpeed && inGameInterpolationModifier > 0.0f)
             {
                 foreach(CustomRenderTexture rend in DMX_CRTS_Horizontal)
                 {
                     
-                    if(rend.material != null && rend.material.name.Contains("Interpolated"))
+                    if(rend != null && rend.material != null && rend.material.name.Contains("Interpolated"))
                     {
                         float max = Mathf.Clamp01(rend.material.GetFloat("_MaximumSmoothnessDMX"));
                         float min = Mathf.Clamp01(rend.material.GetFloat("_MinimumSmoothnessDMX"));
@@ -297,7 +299,7 @@ namespace VRSL
                 }
                 foreach(CustomRenderTexture rend in DMX_CRTS_Vertical)
                 {
-                    if(rend.material != null && rend.material.name.Contains("Interpolated"))
+                    if(rend != null && rend.material != null && rend.material.name.Contains("Interpolated"))
                     {
                         float max = Mathf.Clamp01(rend.material.GetFloat("_MaximumSmoothnessDMX"));
                         float min = Mathf.Clamp01(rend.material.GetFloat("_MinimumSmoothnessDMX"));
@@ -307,7 +309,7 @@ namespace VRSL
                 }
                 foreach(CustomRenderTexture rend in DMX_CRTS_Legacy)
                 {
-                    if(rend.material != null && rend.material.name.Contains("Interpolated"))
+                    if(rend != null && rend.material != null && rend.material.name.Contains("Interpolated"))
                     {
                         float max = Mathf.Clamp01(rend.material.GetFloat("_MaximumSmoothnessDMX"));
                         float min = Mathf.Clamp01(rend.material.GetFloat("_MinimumSmoothnessDMX"));
@@ -656,6 +658,7 @@ namespace VRSL
 
             foreach(Material mat in volumetricMaterials)
             {
+                if(mat == null){continue;}
                 mat.SetInt("_PotatoMode", VolumetricNoise ? 0 : 1);
                 #if (UNITY_ANDROID || UNITY_IOS) && UDONSHARP && !UNITY_EDITOR
                 mat.DisableKeyword("_2D_NOISE_ON");
@@ -672,6 +675,7 @@ namespace VRSL
             }
             foreach(Material mat in projectionMaterials)
             {
+                if(mat == null){continue;}
                 mat.SetInt("_UseDepthLight", RequireDepthLight ? 1 : 0);
             }
             if(fixtureMaterials != null)
@@ -700,12 +704,14 @@ namespace VRSL
             }
             #endif
             VRCShader.SetGlobalFloat(VRCShader.PropertyToID("_Udon_VRSLNoDepth"), RequireDepthLight ? 0f : 1f);
+            VRCShader.SetGlobalFloat(VRCShader.PropertyToID("_Udon_VRSLNoMirrorDepth"), hasDepthLight ? 0f : 1f);
             #else
             if(RequireDepthLight && Camera.main != null)
             {
                 Camera.main.depthTextureMode |= DepthTextureMode.Depth;
             }
             Shader.SetGlobalFloat("_Udon_VRSLNoDepth", RequireDepthLight ? 0f : 1f);
+            Shader.SetGlobalFloat("_Udon_VRSLNoMirrorDepth", hasDepthLight ? 0f : 1f);
             #endif
         }
         
@@ -713,8 +719,9 @@ namespace VRSL
         {
             foreach(CustomRenderTexture rt in rtArray)
             {
+                if(rt == null){continue;}
                 rt.updateMode = CustomRenderTextureUpdateMode.Realtime;
-                #if UNITY_2022
+                #if UNITY_2022_1_OR_NEWER
                     rt.updatePeriod = _targetCRTUpdateRate;
                 #endif
                 if(rt.name.Contains("Color"))
@@ -806,6 +813,7 @@ namespace VRSL
         {
             foreach(CustomRenderTexture rt in rtArray)
             {
+                if(rt == null){continue;}
                 rt.updateMode = CustomRenderTextureUpdateMode.OnDemand;
             }
         }
@@ -887,10 +895,12 @@ namespace VRSL
         {
             foreach(CustomRenderTexture crt in DMX_CRTS_Horizontal)
             {
+                if(crt == null || crt.material == null){continue;}
                 crt.material.SetInt("_NineUniverseMode", useExtendedUniverses ? 1 : 0);
             }
             foreach(CustomRenderTexture crt in DMX_CRTS_Vertical)
             {
+                if(crt == null || crt.material == null){continue;}
                 crt.material.SetInt("_NineUniverseMode", useExtendedUniverses ? 1 : 0);
             }
         }
@@ -903,121 +913,128 @@ namespace VRSL
             }
             foreach(Material m in laserMaterials)
             {
-                if(m.HasProperty("_SamplingTexture"))
+                if(m != null && m.HasProperty("_SamplingTexture"))
                 {
                     m.SetTexture("_SamplingTexture",videoSampleTargetTexture);
                 }
             }
             foreach(Material m in fixtureMaterials)
             {
-                if(m.HasProperty("_SamplingTexture"))
+                if(m != null && m.HasProperty("_SamplingTexture"))
                 {
                     m.SetTexture("_SamplingTexture",videoSampleTargetTexture);
                 }
             }
             foreach(Material m in discoBallMaterials)
             {
-                if(m.HasProperty("_SamplingTexture"))
+                if(m != null && m.HasProperty("_SamplingTexture"))
                 {
                     m.SetTexture("_SamplingTexture",videoSampleTargetTexture);
                 }
             }
             foreach(Material m in projectionMaterials)
             {
-                if(m.HasProperty("_SamplingTexture"))
+                if(m != null && m.HasProperty("_SamplingTexture"))
                 {
                     m.SetTexture("_SamplingTexture",videoSampleTargetTexture);
                 }
             }
             foreach(Material m in volumetricMaterials)
             {
-                if(m.HasProperty("_SamplingTexture"))
+                if(m != null && m.HasProperty("_SamplingTexture"))
                 {
                     m.SetTexture("_SamplingTexture",videoSampleTargetTexture);
                 }
             }
         }
         
+        //Sliders and their labels are optional, so that parts of the panel can be removed. A missing slider means full intensity.
+        float ReadSlider(UnityEngine.UI.Slider slider, UnityEngine.UI.Text label)
+        {
+            float value = slider != null ? slider.value : 1.0f;
+            if(label != null){label.text = Mathf.Round(value * 100.0f).ToString();}
+            return value;
+        }
         public void _SetFinalIntensity()
         {
-            fixtureIntensityMax = masterSlider.value;
-            volumetricIntensityMax = masterSlider.value;
-            projectionIntensityMax = masterSlider.value;
-            discoballIntensityMax = masterSlider.value;
-            laserIntensityMax = masterSlider.value;
+            float master = ReadSlider(masterSlider, masterSliderText);
+            fixtureIntensityMax = master;
+            volumetricIntensityMax = master;
+            projectionIntensityMax = master;
+            discoballIntensityMax = master;
+            laserIntensityMax = master;
             _SetFixtureIntensity();
             _SetVolumetricIntensity();
             _SetProjectionIntensity();
             _SetDiscoBallIntensity();
             _SetLaserIntensity();
-            masterSliderText.text = Mathf.Round(masterSlider.value * 100.0f).ToString();
         }
 
         public void _SetFixtureIntensity()
         {
+            float intensity = ReadSlider(fixtureSlider, fixtureSliderText);
             foreach(Material mat in fixtureMaterials)
             {
                 if(mat != null)
                 {
-                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, fixtureIntensityMax, fixtureSlider.value));
+                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, fixtureIntensityMax, intensity));
                 }
             }
-            fixtureSliderText.text = Mathf.Round(fixtureSlider.value * 100.0f).ToString();
         }
 
         public void _SetVolumetricIntensity()
         {
+            float intensity = ReadSlider(volumetricSlider, volumetricSliderText);
             foreach(Material mat in volumetricMaterials)
             {
                 if(mat != null)
                 {
-                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, volumetricIntensityMax, volumetricSlider.value));
+                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, volumetricIntensityMax, intensity));
                 }
             }
-            volumetricSliderText.text = Mathf.Round(volumetricSlider.value * 100.0f).ToString();
         }
 
         public void _SetProjectionIntensity()
         {
+            float intensity = ReadSlider(projectionSlider, projectionSliderText);
             foreach(Material mat in projectionMaterials)
             {
                 if(mat != null)
                 {
-                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, projectionIntensityMax, projectionSlider.value));
+                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, projectionIntensityMax, intensity));
                 }
             }
-            projectionSliderText.text = Mathf.Round(projectionSlider.value * 100.0f).ToString();
         }
 
         public void _SetDiscoBallIntensity()
         {
+            float intensity = ReadSlider(discoBallSlider, discoBallSliderText);
             foreach(Material mat in discoBallMaterials)
             {
                 if(mat != null)
                 {
-                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, discoballIntensityMax, discoBallSlider.value));
+                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, discoballIntensityMax, intensity));
                 }
             }
-            discoBallSliderText.text = Mathf.Round(discoBallSlider.value * 100.0f).ToString();
         }
 
         public void _SetLaserIntensity()
         {
+            float intensity = ReadSlider(laserSlider, laserSliderText);
             foreach(Material mat in laserMaterials)
             {
                 if(mat != null)
                 {
-                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, laserIntensityMax, laserSlider.value));
+                    mat.SetFloat("_UniversalIntensity", Mathf.Lerp(0.0f, laserIntensityMax, intensity));
                 }
             }
-            laserSliderText.text = Mathf.Round(laserSlider.value * 100.0f).ToString();
         }
         public void _SetBloomIntensity()
         {
+            if(bloomSlider == null){return;}
             if(bloomAnimator != null)
             {
-                bloomAnimator.SetFloat("BloomIntensity", bloomSlider.value);
-                bloomSliderText.text = Mathf.Round(bloomSlider.value * 100.0f).ToString();
+                bloomAnimator.SetFloat("BloomIntensity", ReadSlider(bloomSlider, bloomSliderText));
             }
             else
             {
@@ -1307,7 +1324,7 @@ namespace VRSL
             foreach(GameObject go in sceneObjects)
             {
                 MeshRenderer rend = go.GetComponent<MeshRenderer>();
-                if(rend != null)
+                if(rend != null && rend.sharedMaterial != null)
                 {
                     if(go.name.Contains("Fixture") && (go.name.Contains("Lamp") || go.name.Contains("Mesh")))
                     {
@@ -1369,28 +1386,21 @@ namespace VRSL
             fixtureDefGUID = serializedObject.FindProperty("fixtureDefGUID");
             volumetricMeshQuality = serializedObject.FindProperty("volumetricMeshQuality");
         }
+        static Material[] WithoutEmpty(Material[] materials)
+        {
+            return System.Array.FindAll(materials, m => m != null);
+        }
         public void _RemoveEmptyMaterials()
         {
             VRSL_LocalUIControlPanel controlPanel = (VRSL_LocalUIControlPanel)target;
-            int count = 0;
-            for(int i = 0; i < controlPanel.fixtureMaterials.Length; i++)
-            {
-                if(controlPanel.fixtureMaterials[i] == null)
-                {
-                    count++;
-                }
-            }
-            Material[] newArray = new Material[controlPanel.fixtureMaterials.Length - count];
-            int otherCount = 0;
-            for(int i = 0; i < controlPanel.fixtureMaterials.Length; i++)
-            {
-                if(controlPanel.fixtureMaterials[i] != null)
-                {
-                    newArray[otherCount] = controlPanel.fixtureMaterials[i];
-                    otherCount++;
-                }
-            }
-            controlPanel.fixtureMaterials = newArray;
+            Undo.RecordObject(controlPanel, "Remove Empty Materials");
+            controlPanel.fixtureMaterials = WithoutEmpty(controlPanel.fixtureMaterials);
+            controlPanel.volumetricMaterials = WithoutEmpty(controlPanel.volumetricMaterials);
+            controlPanel.projectionMaterials = WithoutEmpty(controlPanel.projectionMaterials);
+            controlPanel.discoBallMaterials = WithoutEmpty(controlPanel.discoBallMaterials);
+            controlPanel.laserMaterials = WithoutEmpty(controlPanel.laserMaterials);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(controlPanel);
+            serializedObject.Update();
 
         }
         public static void DrawLogo()
@@ -1465,9 +1475,12 @@ namespace VRSL
             }
             if(isUsingAudioLink.boolValue)
             {
-                for(int i = 0; i < dmxLights.arraySize; i++)
+                for(int i = 0; i < audiolinkLights.arraySize; i++)
                 {
                     EditorGUILayout.PropertyField(audiolinkLights.GetArrayElementAtIndex(i));
+                }
+                for(int i = 0; i < audioLinkLasers.arraySize; i++)
+                {
                     EditorGUILayout.PropertyField(audioLinkLasers.GetArrayElementAtIndex(i));
                 // EditorGUILayout.PropertyField(audiolinkLights, true);
                 // EditorGUILayout.PropertyField(audioLinkLasers,true);

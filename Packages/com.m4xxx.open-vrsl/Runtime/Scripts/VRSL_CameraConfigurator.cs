@@ -125,6 +125,8 @@ namespace VRSL.EditorScripts
         }
         public void _UpdateCameraPosition()
         {
+            _TryGetCam();
+            if(camObj == null){return;}
 
             if(IsHorizontal)
             {

@@ -139,15 +139,15 @@ UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
 uniform float4 _CameraDepthTexture_TexelSize;
 
 //Mobile GPUs only have a depth texture when the control panel requests it, and never in mirrors.
+float _Udon_VRSLNoDepth, _Udon_VRSLNoMirrorDepth, _VRChatMirrorMode;
 #if defined(SHADER_API_MOBILE)
-    float _Udon_VRSLNoDepth, _VRChatMirrorMode;
     #define VRSL_DEPTH_AVAILABLE (_Udon_VRSLNoDepth < 0.5 && _VRChatMirrorMode < 0.5)
-    //Collapses depth based geometry when there is no depth to project onto.
-    #define VRSL_REQUIRE_DEPTH(clipPos) if(!VRSL_DEPTH_AVAILABLE) { clipPos = float4(0,0,0,0); }
 #else
-    #define VRSL_DEPTH_AVAILABLE true
-    #define VRSL_REQUIRE_DEPTH(clipPos)
+    //On PC, mirrors only have their own depth texture when there is a depth light in the scene.
+    #define VRSL_DEPTH_AVAILABLE (_Udon_VRSLNoMirrorDepth < 0.5 || _VRChatMirrorMode < 0.5)
 #endif
+//Collapses depth based geometry when there is no depth to project onto.
+#define VRSL_REQUIRE_DEPTH(clipPos) if(!VRSL_DEPTH_AVAILABLE) { clipPos = float4(0,0,0,0); }
 sampler2D _LightMainTex, _ProjectionMainTex;
 float4 _LightMainTex_ST;
 float _ProjectionUVMod, _UseWorldNorm, _ProjectionRotation, _ProjectionUVMod2, _ProjectionUVMod3, _ProjectionUVMod4, _ProjectionUVMod5, _ProjectionUVMod6, _ProjectionUVMod7, _ProjectionUVMod8;
