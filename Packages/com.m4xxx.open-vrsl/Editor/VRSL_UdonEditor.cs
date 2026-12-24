@@ -37,6 +37,38 @@ namespace VRSL.EditorScripts
         {
             logo = Resources.Load("VRStageLighting-Logo") as Texture;
         }
+        //Draws one property and only writes it after a change. Writing it every time would copy the values of the first
+        //selected fixture to all other selected ones.
+        protected void Field<T>(string name, GUIContent label, System.Func<Rect, GUIContent, SerializedProperty, T> draw, System.Action<SerializedProperty, T> apply)
+        {
+            SerializedProperty property = serializedObject.FindProperty(name);
+            Rect rect = EditorGUILayout.GetControlRect();
+            label = EditorGUI.BeginProperty(rect, label, property);
+            EditorGUI.BeginChangeCheck();
+            T value = draw(rect, label, property);
+            if(EditorGUI.EndChangeCheck()){apply(property, value);}
+            EditorGUI.EndProperty();
+        }
+        protected void Toggle(string name, GUIContent label)
+        {
+            Field(name, label, (r, g, p) => EditorGUI.Toggle(r, g, p.boolValue), (p, v) => p.boolValue = v);
+        }
+        protected void IntField(string name, GUIContent label)
+        {
+            Field(name, label, (r, g, p) => EditorGUI.IntField(r, g, p.intValue), (p, v) => p.intValue = v);
+        }
+        protected void IntSlider(string name, GUIContent label, int min, int max)
+        {
+            Field(name, label, (r, g, p) => EditorGUI.IntSlider(r, g, p.intValue, min, max), (p, v) => p.intValue = v);
+        }
+        protected void FloatField(string name, GUIContent label)
+        {
+            Field(name, label, (r, g, p) => EditorGUI.FloatField(r, g, p.floatValue), (p, v) => p.floatValue = v);
+        }
+        protected void Slider(string name, GUIContent label, float min, float max)
+        {
+            Field(name, label, (r, g, p) => EditorGUI.Slider(r, g, p.floatValue, min, max), (p, v) => p.floatValue = v);
+        }
         public static string GetVersion()
         {
             return VRSL.VRSLPackageVersion.GetLabel();
@@ -120,34 +152,17 @@ namespace VRSL.EditorScripts
         string[] GetFixtureOptions(string fixtureDefGUID)
         {
           VRSL_FixtureDefinitions fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
-          return fixDefAsset.GetNames();
+          return fixDefAsset != null ? fixDefAsset.GetNames() : new string[0];
         }
         public void GetPanel()
         {
-            List<GameObject> sceneObjects = GetAllObjectsOnlyInScene();
-            foreach(GameObject go in sceneObjects)
+            VRSL_LocalUIControlPanel[] panels = UnityEngine.Object.FindObjectsByType<VRSL_LocalUIControlPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            panel = panels.Length > 0 ? panels[0] : null;
+            if(panel != null)
             {
-                panel = go.GetComponent<VRSL_LocalUIControlPanel>();
-                if(panel != null)
-                {
-                    fixDefinitionNames = GetFixtureOptions(panel.fixtureDefGUID);
-                    break;
-                }
+                fixDefinitionNames = GetFixtureOptions(panel.fixtureDefGUID);
             }
         }
-
-        static List<GameObject> GetAllObjectsOnlyInScene()
-        {
-            List<GameObject> objectsInScene = new List<GameObject>();
-
-            foreach (GameObject go in Resources.FindObjectsOfTypeAll(typeof(GameObject)) as GameObject[])
-            {
-                if (!EditorUtility.IsPersistent(go.transform.root.gameObject) && !(go.hideFlags == HideFlags.NotEditable || go.hideFlags == HideFlags.HideAndDontSave))
-                    objectsInScene.Add(go);
-            }
-            return objectsInScene;
-        }            
-    
         void OnDisable( )
         {
             EditorApplication.hierarchyChanged -= HierarchyChanged;
@@ -214,116 +229,116 @@ namespace VRSL.EditorScripts
 
             //DMX SETTINGS SECTION
             GUILayout.Label("DMX Settings", l);
-            serializedObject.FindProperty("enableDMXChannels").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable DMX", 
-            "The industry standard DMX Channel this fixture begins on. Most standard VRSL fixtures are 13 channels"), fixture.enableDMXChannels);
+            Toggle("enableDMXChannels", new GUIContent("Enable DMX", 
+            "The industry standard DMX Channel this fixture begins on. Most standard VRSL fixtures are 13 channels"));
             if(serializedObject.FindProperty("enableDMXChannels").boolValue && panel != null)
             {
                 EditorGUI.indentLevel++;
-                serializedObject.FindProperty("fixtureDefintion").intValue = EditorGUILayout.Popup("Fixture Type",serializedObject.FindProperty("fixtureDefintion").intValue, fixDefinitionNames);
+                Field("fixtureDefintion", new GUIContent("Fixture Type"), (r, g, p) => EditorGUI.Popup(r, g, p.intValue, System.Array.ConvertAll(fixDefinitionNames, n => new GUIContent(n))), (p, v) => p.intValue = v);
                 EditorGUI.indentLevel--;
             }
 
-            serializedObject.FindProperty("nineUniverseMode").boolValue = EditorGUILayout.Toggle(new GUIContent("Extended Universe Mode", 
+            Toggle("nineUniverseMode", new GUIContent("Extended Universe Mode", 
             "Enables 9-Universe mode for this fixture. The grid will be split up by RGB channels with each section and color representing a universe." + 
-            " Only available on the Vertical and Horizontal Grid nodes."), fixture.nineUniverseMode);
+            " Only available on the Vertical and Horizontal Grid nodes."));
 
-            serializedObject.FindProperty("enableFineChannels").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable Fine Channels (For Pan/Tilt)",
-            "Enables the computation of fine channels for pan and tilt. This allows for smoother movement of movers when using DMX control if your stream is stable enough to support it"), fixture.enableFineChannels);
+            Toggle("enableFineChannels", new GUIContent("Enable Fine Channels (For Pan/Tilt)",
+            "Enables the computation of fine channels for pan and tilt. This allows for smoother movement of movers when using DMX control if your stream is stable enough to support it"));
             
-            serializedObject.FindProperty("fixtureID").intValue = EditorGUILayout.IntField(new GUIContent("Fixture ID", 
-            "The ID number for this fixture. This is mostly for organizational purposes and is entirely optional. Most DMX software have an ID attached to each fixture to run the fixtures through commands more easily, and it is recommended to have those IDs lined up here as well for the sake simplicity. This ID is public and can also be used for Udon scripting as well."),fixture.fixtureID);
+            IntField("fixtureID", new GUIContent("Fixture ID", 
+            "The ID number for this fixture. This is mostly for organizational purposes and is entirely optional. Most DMX software have an ID attached to each fixture to run the fixtures through commands more easily, and it is recommended to have those IDs lined up here as well for the sake simplicity. This ID is public and can also be used for Udon scripting as well."));
 
-            serializedObject.FindProperty("useLegacySectorMode").boolValue  = EditorGUILayout.Toggle(new GUIContent("Enable Legacy Sector Mode", 
-            "Enables the legacy 'Sector' based method of assigning DMX Channels. Keep this unchecked to use industry standard DMX Channels."), fixture.useLegacySectorMode);
+            Toggle("useLegacySectorMode", new GUIContent("Enable Legacy Sector Mode", 
+            "Enables the legacy 'Sector' based method of assigning DMX Channels. Keep this unchecked to use industry standard DMX Channels."));
             if(fixture.useLegacySectorMode)
             {
-                serializedObject.FindProperty("sector").intValue = EditorGUILayout.IntField(new GUIContent("Sector", 
-                "Chooses the DMX Address to start this fixture at. A Sector in this context is every 13 Channels. I.E Sector 0 is channels 1-13, Sector 1 is channels 14-26, etc."),fixture.sector);
-                serializedObject.FindProperty("singleChannelMode").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable Single Channel Mode",
-                "Enables single channel DMX mode for this fixture. This is for single channeled fixtures instead of the standard 13-channeled ones. Currently, the 'Flasher' fixture is the only single-channeled fixture at the moment"), fixture.singleChannelMode);
+                IntField("sector", new GUIContent("Sector", 
+                "Chooses the DMX Address to start this fixture at. A Sector in this context is every 13 Channels. I.E Sector 0 is channels 1-13, Sector 1 is channels 14-26, etc."));
+                Toggle("singleChannelMode", new GUIContent("Enable Single Channel Mode",
+                "Enables single channel DMX mode for this fixture. This is for single channeled fixtures instead of the standard 13-channeled ones. Currently, the 'Flasher' fixture is the only single-channeled fixture at the moment"));
                 if(fixture.singleChannelMode)
                 {
-                    serializedObject.FindProperty("Channel").intValue = EditorGUILayout.IntSlider(new GUIContent("Single Channel CH",
-                    "Chooses the which of the 13 Channels of the current sector to sample from when single channel mode is enabled. Do not worry about this value if you are not using a single-channeled fixture."),fixture.Channel, 0, 12);
+                    IntSlider("Channel", new GUIContent("Single Channel CH",
+                    "Chooses the which of the 13 Channels of the current sector to sample from when single channel mode is enabled. Do not worry about this value if you are not using a single-channeled fixture."), 0, 12);
                     
                 }
             }
             else
             {
-                serializedObject.FindProperty("dmxChannel").intValue = EditorGUILayout.IntSlider(new GUIContent("DMX Channel", 
-                "The industry standard DMX Channel this fixture begins on. Most standard VRSL fixtures are 13 channels"),fixture.dmxChannel, 1, 512);
-                serializedObject.FindProperty("dmxUniverse").intValue = EditorGUILayout.IntSlider(new GUIContent("Universe", 
-                "The industry standard Artnet Universe. Use this to choose which universe to read the DMX Channel from."),fixture.dmxUniverse, 1, 9);
+                IntSlider("dmxChannel", new GUIContent("DMX Channel", 
+                "The industry standard DMX Channel this fixture begins on. Most standard VRSL fixtures are 13 channels"), 1, 512);
+                IntSlider("dmxUniverse", new GUIContent("Universe", 
+                "The industry standard Artnet Universe. Use this to choose which universe to read the DMX Channel from."), 1, 9);
             }
             EditorGUILayout.Space();
             EditorGUILayout.Space();
             GUILayout.Label(fixture._DMXChannelToString(), I);
             EditorGUILayout.Space();
             EditorGUILayout.Space();
-            serializedObject.FindProperty("legacyGoboRange").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable Legacy Gobo Range", 
-            "Use Only the first 6 gobos instead of all. This is for legacy content where only 6 gobos were originally supported and the channel range was different."), fixture.legacyGoboRange);
+            Toggle("legacyGoboRange", new GUIContent("Enable Legacy Gobo Range", 
+            "Use Only the first 6 gobos instead of all. This is for legacy content where only 6 gobos were originally supported and the channel range was different."));
             EditorGUILayout.Space();
             EditorGUILayout.Space();
             //GENERAL SETTINGS
             GUILayout.Label("General Settings", l);
-            serializedObject.FindProperty("globalIntensity").floatValue = EditorGUILayout.Slider(new GUIContent("Global Intensity",
-            "Sets the overall intensity of the shader. Good for animating or scripting effects related to intensity. Its max value is controlled by Final Intensity."), fixture.globalIntensity, 0.0f, 1.0f);
+            Slider("globalIntensity", new GUIContent("Global Intensity",
+            "Sets the overall intensity of the shader. Good for animating or scripting effects related to intensity. Its max value is controlled by Final Intensity."), 0.0f, 1.0f);
             EditorGUILayout.PropertyField( serializedObject.FindProperty("finalIntensityComponentMode"), new GUIContent("Control Component Intensities"));
             EditorGUI.indentLevel++;
             if(serializedObject.FindProperty("finalIntensityComponentMode").boolValue){
 
-                serializedObject.FindProperty("finalIntensityVolumetric").floatValue  = EditorGUILayout.Slider(new GUIContent("Volumetric Intensity",
-                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityVolumetric, 0.0f, 1.0f);
+                Slider("finalIntensityVolumetric", new GUIContent("Volumetric Intensity",
+                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
                 
-                serializedObject.FindProperty("finalIntensityProjection").floatValue  = EditorGUILayout.Slider(new GUIContent("Projection Intensity",
-                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityProjection, 0.0f, 1.0f);
+                Slider("finalIntensityProjection", new GUIContent("Projection Intensity",
+                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
 
-                serializedObject.FindProperty("finalIntensityFixture").floatValue  = EditorGUILayout.Slider(new GUIContent("Fixture/Other Intensity",
-                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityFixture, 0.0f, 1.0f);
+                Slider("finalIntensityFixture", new GUIContent("Fixture/Other Intensity",
+                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
             }
             else{
-                serializedObject.FindProperty("finalIntensity").floatValue  = EditorGUILayout.Slider(new GUIContent("Final Intensity",
-                "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensity, 0.0f, 1.0f);
+                Slider("finalIntensity", new GUIContent("Final Intensity",
+                "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
             }
             EditorGUI.indentLevel--;
-            serializedObject.FindProperty("lightColorTint").colorValue = EditorGUILayout.ColorField(colorLabel, fixture.lightColorTint, true, true, true);
+            Field("lightColorTint", colorLabel, (r, g, p) => EditorGUI.ColorField(r, g, p.colorValue, true, true, true), (p, v) => p.colorValue = v);
             EditorGUILayout.Space();
             EditorGUILayout.Space();
             //MOVEMENT SETTINGS
             GUILayout.Label("Movement Settings", l);
-            serializedObject.FindProperty("invertPan").boolValue = EditorGUILayout.Toggle(new GUIContent("Invert Pan", 
-            "Invert the tilt values (Up/Down Movement) for movers."), fixture.invertPan);
-            serializedObject.FindProperty("invertTilt").boolValue = EditorGUILayout.Toggle(new GUIContent("Invert Tilt", 
-            "Enable this if the mover is hanging upside down."), fixture.invertTilt);
-            serializedObject.FindProperty("isUpsideDown").boolValue = EditorGUILayout.Toggle(new GUIContent("Is Upside Down?",
-            "Enable projection spinning (Udon Override Only)."), fixture.isUpsideDown);
-            serializedObject.FindProperty("maxMinPan").floatValue = EditorGUILayout.FloatField(new GUIContent("Max/Min Pan Range",
-            "Control the range of rotation for the pan channel of the fixture"), fixture.maxMinPan);
-            serializedObject.FindProperty("maxMinTilt").floatValue = EditorGUILayout.FloatField(new GUIContent("Max/Min Tilt Range",
-            "Control the range of rotation for the tilt channel of the fixture"), fixture.maxMinTilt);
+            Toggle("invertPan", new GUIContent("Invert Pan", 
+            "Invert the tilt values (Up/Down Movement) for movers."));
+            Toggle("invertTilt", new GUIContent("Invert Tilt", 
+            "Enable this if the mover is hanging upside down."));
+            Toggle("isUpsideDown", new GUIContent("Is Upside Down?",
+            "Enable projection spinning (Udon Override Only)."));
+            FloatField("maxMinPan", new GUIContent("Max/Min Pan Range",
+            "Control the range of rotation for the pan channel of the fixture"));
+            FloatField("maxMinTilt", new GUIContent("Max/Min Tilt Range",
+            "Control the range of rotation for the tilt channel of the fixture"));
             EditorGUILayout.Space();
             EditorGUILayout.Space();
             //FIXTURE SETTINGS
             GUILayout.Label("Fixture Settings", l);
-            serializedObject.FindProperty("enableAutoSpin").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable Projection Spin",
-            "Enable projection spinning (Udon Override Only)."), fixture.enableAutoSpin);
-            serializedObject.FindProperty("enableStrobe").boolValue = EditorGUILayout.Toggle(new GUIContent("Enable Strobe Functionality",
-            "Enable strobe effects (via DMX Only)."), fixture.enableStrobe);
-            serializedObject.FindProperty("tiltOffsetBlue").floatValue = EditorGUILayout.Slider(new GUIContent("Tilt Offset",
-            "Tilt (Up/Down) offset/movement. Directly controls tilt when in Udon Mode; is an offset when in DMX mode."), fixture.tiltOffsetBlue, 0.0f, 360.0f);
-            serializedObject.FindProperty("panOffsetBlueGreen").floatValue = EditorGUILayout.Slider(new GUIContent("Pan Offset",
-            "Pan (Left/Right) offset/movement. Directly controls pan when in Udon Mode; is an offset when in DMX mode."), fixture.panOffsetBlueGreen, 0.0f, 360.0f);
-            serializedObject.FindProperty("selectGOBO").intValue = EditorGUILayout.IntSlider(new GUIContent("Projection GOBO Selection",
-            "The meshes used to make up the light. You need atleast 1 mesh in this group for the script to work properly."), fixture.selectGOBO, 1, 8);
+            Toggle("enableAutoSpin", new GUIContent("Enable Projection Spin",
+            "Enable projection spinning (Udon Override Only)."));
+            Toggle("enableStrobe", new GUIContent("Enable Strobe Functionality",
+            "Enable strobe effects (via DMX Only)."));
+            Slider("tiltOffsetBlue", new GUIContent("Tilt Offset",
+            "Tilt (Up/Down) offset/movement. Directly controls tilt when in Udon Mode; is an offset when in DMX mode."), 0.0f, 360.0f);
+            Slider("panOffsetBlueGreen", new GUIContent("Pan Offset",
+            "Pan (Left/Right) offset/movement. Directly controls pan when in Udon Mode; is an offset when in DMX mode."), 0.0f, 360.0f);
+            IntSlider("selectGOBO", new GUIContent("Projection GOBO Selection",
+            "The meshes used to make up the light. You need atleast 1 mesh in this group for the script to work properly."), 1, 8);
             EditorGUILayout.Space();
             EditorGUILayout.Space();
             //MESH SETTINGS
             GUILayout.Label("Mesh Settings", l);
-            serializedObject.FindProperty("coneWidth").floatValue = EditorGUILayout.Slider(new GUIContent("Fixture Cone Width",
-            "Controls the radius of a mover/spot light."), fixture.coneWidth, 0.0f, 5.5f);
-            serializedObject.FindProperty("coneLength").floatValue = EditorGUILayout.Slider(new GUIContent("Fixture Cone Length",
-            "Controls the length of the cone of a mover/spot light."), fixture.coneLength, 0.5f, 10.0f);
-            serializedObject.FindProperty("maxConeLength").floatValue = EditorGUILayout.Slider("Max Cone Length", fixture.maxConeLength, 0.275f, 10.0f);
+            Slider("coneWidth", new GUIContent("Fixture Cone Width",
+            "Controls the radius of a mover/spot light."), 0.0f, 5.5f);
+            Slider("coneLength", new GUIContent("Fixture Cone Length",
+            "Controls the length of the cone of a mover/spot light."), 0.5f, 10.0f);
+            Slider("maxConeLength", new GUIContent("Max Cone Length"), 0.275f, 10.0f);
             
             SerializedProperty meshRends = serializedObject.FindProperty("objRenderers");
             EditorGUILayout.PropertyField(meshRends, true);
@@ -555,18 +570,18 @@ namespace VRSL.EditorScripts
             EditorGUI.indentLevel++;
             if(serializedObject.FindProperty("finalIntensityComponentMode").boolValue){
 
-                serializedObject.FindProperty("finalIntensityVolumetric").floatValue  = EditorGUILayout.Slider(new GUIContent("Volumetric Intensity",
-                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityVolumetric, 0.0f, 1.0f);
+                Slider("finalIntensityVolumetric", new GUIContent("Volumetric Intensity",
+                "Sets the maximum brightness value of Global Intensity for volumetric meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
                 
-                serializedObject.FindProperty("finalIntensityProjection").floatValue  = EditorGUILayout.Slider(new GUIContent("Projection Intensity",
-                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityProjection, 0.0f, 1.0f);
+                Slider("finalIntensityProjection", new GUIContent("Projection Intensity",
+                "Sets the maximum brightness value of Global Intensity for projection meshes only. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
 
-                serializedObject.FindProperty("finalIntensityFixture").floatValue  = EditorGUILayout.Slider(new GUIContent("Fixture/Other Intensity",
-                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensityFixture, 0.0f, 1.0f);
+                Slider("finalIntensityFixture", new GUIContent("Fixture/Other Intensity",
+                "Sets the maximum brightness value of Global Intensity for everything else. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
             }
             else{
-                serializedObject.FindProperty("finalIntensity").floatValue  = EditorGUILayout.Slider(new GUIContent("Final Intensity",
-                "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."), fixture.finalIntensity, 0.0f, 1.0f);
+                Slider("finalIntensity", new GUIContent("Final Intensity",
+                "Sets the maximum brightness value of Global Intensity. Good for personalized settings of the max brightness of the shader by other users via UI."), 0.0f, 1.0f);
             }
 
             if(EditorGUI.EndChangeCheck())

@@ -53,7 +53,6 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     private static List<DMXListItem> dmxLights = new List<DMXListItem>();
     private static List<AudioLinkListItem> audioLinkLights = new List<AudioLinkListItem>();
     //private static List<AudioLinkLaserListItem> audioLinkLasers = new List<AudioLinkLaserListItem>();
-    private static List<GameObject> sceneObjects = new List<GameObject>();
     private static List<DMXListItem>[] universes =  new List<DMXListItem>[9];
     private static bool[] universeFold = new bool[9];
     private static bool universeFourFold;
@@ -118,7 +117,6 @@ public partial class VRSL_ManagerWindow : EditorWindow {
         window.titleContent = new GUIContent("VRSL Control Panel");
         if(!Application.isPlaying)
         {
-            sceneObjects = GetAllObjectsOnlyInScene();
             CheckForLocalPanel();
             CheckForDepthLight();
             if(hasLocalPanel)
@@ -186,12 +184,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
             return wasSuccessful;
         }
 
-        string path2 = Application.dataPath;
-        path2 = path2.Replace("Assets","");
-        path2 += "Packages"  + "\\" + "com.acchosen.vrsl-dmx-gi" + "\\";
-        path2 += "Runtime" + "\\"  + "Scripts" + "\\" + "VRSL_GI_VenueStateController.cs";
-
-        wasSuccessful = File.Exists(path2);
+        wasSuccessful = File.Exists(Path.GetFullPath("Packages/com.acchosen.vrsl-dmx-gi/Runtime/Scripts/VRSL_GI_VenueStateController.cs"));
         return wasSuccessful;
     }
 
@@ -343,25 +336,11 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     
     private static void CheckForLocalPanel()
     {
-        hasLocalPanel = false;
-        panel = null;
+        VRSL_LocalUIControlPanel[] panels = UnityEngine.Object.FindObjectsByType<VRSL_LocalUIControlPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        panel = panels.Length > 0 ? panels[0] : null;
+        hasLocalPanel = panel != null;
         colorLabel = new GUIContent();
         colorLabel.text = "Emission Color";
-        foreach (GameObject go in sceneObjects)
-        {
-#if UDONSHARP
-            #pragma warning disable 0618 //suppressing obsoletion warnings
-            panel = go.GetUdonSharpComponent<VRSL_LocalUIControlPanel>();
-            #pragma warning restore 0618
-#else
-            panel = go.GetComponent<VRSL_LocalUIControlPanel>();
-#endif
-           if(panel != null)
-           {
-               hasLocalPanel = true;
-               break;
-           }
-        }
         return;
     }
     
@@ -377,22 +356,14 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     {
         hasDepthLight = false;
         depthLight = null;
-      //  List<GameObject> sceneObjects = GetAllObjectsOnlyInScene();
-        foreach (GameObject go in sceneObjects)
+        foreach (Light sceneLight in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-           if(go.GetComponent<Light>() != null)
-           {
-               depthLight = go.GetComponent<Light>();
-               if(depthLight.type == LightType.Directional && depthLight.shadows != LightShadows.None)
-               {
-                   hasDepthLight = true;
-                   break;
-               }
-               else
-               {
-                   depthLight = null;
-               }
-           }
+            if(sceneLight.type == LightType.Directional && sceneLight.shadows != LightShadows.None)
+            {
+                depthLight = sceneLight;
+                hasDepthLight = true;
+                break;
+            }
         }
 
     }
@@ -402,22 +373,9 @@ public partial class VRSL_ManagerWindow : EditorWindow {
         if(updateBools)
         {
             dmxLights.Clear();
-            foreach(GameObject go in sceneObjects)
+            foreach(VRStageLighting_DMX_Static lightScript in UnityEngine.Object.FindObjectsByType<VRStageLighting_DMX_Static>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-#if UDONSHARP
-                #pragma warning disable 0618 //suppressing obsoletion warnings
-                var lightScript = go.GetUdonSharpComponent<VRStageLighting_DMX_Static>();
-                #pragma warning restore 0618 //suppressing obsoletion warnings
-#else
-                var lightScript = go.GetComponent<VRStageLighting_DMX_Static>();
-#endif
-                if(lightScript != null)
-                {
-                    dmxLights.Add(
-                        new DMXListItem(lightScript, lightScript.foldout)
-                    );
-
-                }
+                dmxLights.Add(new DMXListItem(lightScript, lightScript.foldout));
             }
             dmxLights.Sort((x, y) => x.light._GetDMXChannel().CompareTo(y.light._GetDMXChannel()));
         }
@@ -447,58 +405,27 @@ public partial class VRSL_ManagerWindow : EditorWindow {
             }
         }
     }
+    static string ItemName(AudioLinkListItem item)
+    {
+        return item.isLaser ? item.laser.name : item.light.name;
+    }
     private static void GetAudioLinkLights(bool updateBools)
     {
         if(updateBools)
         {
             audioLinkLights.Clear();
-            foreach(GameObject go in sceneObjects)
+            foreach(VRStageLighting_AudioLink_Static audioScript in UnityEngine.Object.FindObjectsByType<VRStageLighting_AudioLink_Static>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-#if UDONSHARP
-                #pragma warning disable 0618 //suppressing obsoletion warnings
-                var audioScript = go.GetUdonSharpComponent<VRStageLighting_AudioLink_Static>();
-                #pragma warning restore 0618 //suppressing obsoletion warnings
-#else
-                var audioScript = go.GetComponent<VRStageLighting_AudioLink_Static>();
-#endif
-                if(audioScript != null)
-                {
-                    audioLinkLights.Add(
-                        new AudioLinkListItem(audioScript, audioScript.foldout)
-                    );
-                    continue;
-                }
-#if UDONSHARP
-                #pragma warning disable 0618 //suppressing obsoletion warnings
-                var laserScript = go.GetUdonSharpComponent<VRStageLighting_AudioLink_Laser>();
-                #pragma warning restore 0618 //suppressing obsoletion warnings
-#else
-                var laserScript = go.GetComponent<VRStageLighting_AudioLink_Laser>();
-#endif
-                if(laserScript != null)
-                {
-                    audioLinkLights.Add(
-                        new AudioLinkListItem(laserScript, laserScript.foldout)
-                    );
-                    continue;
-                }
+                audioLinkLights.Add(new AudioLinkListItem(audioScript, audioScript.foldout));
             }
+            foreach(VRStageLighting_AudioLink_Laser laserScript in UnityEngine.Object.FindObjectsByType<VRStageLighting_AudioLink_Laser>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                audioLinkLights.Add(new AudioLinkListItem(laserScript, laserScript.foldout));
+            }
+            audioLinkLights.Sort((x, y) => string.CompareOrdinal(ItemName(x), ItemName(y))); //The search has no fixed order.
         }
         //GetAudioLinkLasers(updateBools);
     }
-    static List<GameObject> GetAllObjectsOnlyInScene()
-    {
-        List<GameObject> objectsInScene = new List<GameObject>();
-
-        foreach (GameObject go in Resources.FindObjectsOfTypeAll(typeof(GameObject)) as GameObject[])
-        {
-            if (!EditorUtility.IsPersistent(go.transform.root.gameObject) && !(go.hideFlags == HideFlags.NotEditable || go.hideFlags == HideFlags.HideAndDontSave))
-                objectsInScene.Add(go);
-        }
-
-        return objectsInScene;
-    }
-
     static void SetRangeButton(float range, bool isPan)
     {
         if(GUILayout.Button(Label(range.ToString(), "Set the field to " + range.ToString() + "°!"), GUILayout.MaxWidth(50f)))
@@ -544,7 +471,8 @@ public partial class VRSL_ManagerWindow : EditorWindow {
      //EditorApplication.playModeStateChanged += LogPlayModeState;
      EditorApplication.hierarchyChanged += HierarchyChanged;
    //  EditorApplication.playModeStateChanged += LogPlayModeState;
-     SceneView.duringSceneGui += this.OnSceneGUI;
+     SceneView.duringSceneGui -= OnSceneGUI;
+     SceneView.duringSceneGui += OnSceneGUI;
      LoadMaterials();
      GetManagerSettings();
      hasDMXGI = CheckIfDMXGIAvailable();
@@ -554,10 +482,9 @@ public partial class VRSL_ManagerWindow : EditorWindow {
         //EditorApplication.playModeStateChanged -= LogPlayModeState;
         EditorApplication.hierarchyChanged -= HierarchyChanged;
         //EditorApplication.playModeStateChanged -= LogPlayModeState;
-        if((panel != null))
+        if(panel == null || panel.fixtureGizmos == 0)
         {
-            if(panel.fixtureGizmos == 0)
-                SceneView.duringSceneGui -= this.OnSceneGUI;
+            SceneView.duringSceneGui -= OnSceneGUI;
         }
                 if (_materialEditor != null) 
                 {
@@ -571,7 +498,6 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     }
      static void ResetItems(bool updateBools)
      {
-        sceneObjects = GetAllObjectsOnlyInScene();
         CheckForLocalPanel();
         CheckForDepthLight();
         if(hasLocalPanel)
@@ -971,7 +897,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
                 
                 EditorGUILayout.BeginHorizontal("box");
                 var soptr = new SerializedObject(panel);
-                soptr.FindProperty("panRangeTarget").floatValue = EditorGUILayout.FloatField(Label("DMX Target Pan Range", "Field to enter in the pan range to apply to all fixtures"), panRangeOff, GUILayout.MaxWidth(200f));
+                soptr.FindProperty("panRangeTarget").floatValue = panRangeOff = EditorGUILayout.FloatField(Label("DMX Target Pan Range", "Field to enter in the pan range to apply to all fixtures"), panRangeOff, GUILayout.MaxWidth(200f));
                 SetRangeButton(-90f, true);
                 SetRangeButton(90f, true);
                 SetRangeButton(180f, true);
@@ -987,7 +913,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
                 }
                 EditorGUILayout.EndHorizontal();
                 EditorGUILayout.BeginHorizontal("box");
-                soptr.FindProperty("tiltRangeTarget").floatValue = EditorGUILayout.FloatField(Label("DMX Target Tilt Range", "Field to enter in the tilt range to apply to all fixtures"), tiltRangeOff, GUILayout.MaxWidth(200f));
+                soptr.FindProperty("tiltRangeTarget").floatValue = tiltRangeOff = EditorGUILayout.FloatField(Label("DMX Target Tilt Range", "Field to enter in the tilt range to apply to all fixtures"), tiltRangeOff, GUILayout.MaxWidth(200f));
                 SetRangeButton(90f, false);
                 SetRangeButton(-90f, false);
                 SetRangeButton(-180f, false);
@@ -2603,7 +2529,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
         }
     }
 
-    private GUIStyle SceneLabel()
+    private static GUIStyle SceneLabel()
     {
         GUIStyle g = new GUIStyle(EditorStyles.whiteLargeLabel);
         g.fontStyle = FontStyle.Bold;
@@ -2611,7 +2537,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     }
 
 
-     void OnSceneGUI(SceneView sceneView) 
+     static void OnSceneGUI(SceneView sceneView) 
      {
      // Do your drawing here using Handles.
      Handles.BeginGUI();

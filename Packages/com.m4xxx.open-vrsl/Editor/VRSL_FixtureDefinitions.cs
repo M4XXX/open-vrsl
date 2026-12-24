@@ -84,9 +84,19 @@ namespace VRSL.EditorScripts
             }
             return names;
         }
+        //Fixtures keep their number when definitions are removed.
+        bool IsValid(int defID)
+        {
+            return definitions != null && defID >= 0 && defID < definitions.Length;
+        }
+        public string GetName(int defID)
+        {
+            return IsValid(defID) && !string.IsNullOrEmpty(definitions[defID].name) ? definitions[defID].name : "Unknown";
+        }
         public string[] GetChannelDefinition(int defID)
         {
-            return definitions[defID].channelNames;
+            string[] names = IsValid(defID) ? definitions[defID].channelNames : null;
+            return names != null ? names : new string[0];
         }
         public int DefinitionsArraySize
         {

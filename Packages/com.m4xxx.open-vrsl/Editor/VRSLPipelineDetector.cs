@@ -1,7 +1,6 @@
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using UnityEngine;
 using UnityEditor;
-using System.Linq;
 using UnityEngine.Rendering;
 
 [InitializeOnLoad]
@@ -33,21 +32,7 @@ public static class VRSLPipelineDetector
 
     private static bool DoesPackageExist(string packageName)
     {
-        // For Unity 2019.3+
-#if UNITY_2019_3_OR_NEWER
-        var listRequest = UnityEditor.PackageManager.Client.List(true);
-        while (!listRequest.IsCompleted) { }
-
-        //bool found;
-        if (listRequest.Status == UnityEditor.PackageManager.StatusCode.Success)
-        {
-            return listRequest.Result.Any(package => package.name == packageName);
-        }
-#endif
-
-        // Fallback method for earlier Unity versions: check for package directory
-        string packagePath = $"Packages/{packageName}";
-        return System.IO.Directory.Exists(packagePath);
+        return UnityEditor.PackageManager.PackageInfo.FindForAssetPath($"Packages/{packageName}/package.json") != null;
     }
 }
 #endif

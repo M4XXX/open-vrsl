@@ -73,6 +73,8 @@ public partial class VRSL_ManagerWindow
       //  copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
         copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
         copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
+        copyTofixture.P_enableThemeColorSampling = copyFromfixture.P_enableThemeColorSampling;
+        copyTofixture.P_enableColorTextureSampling = copyFromfixture.P_enableColorTextureSampling;
         //copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
         Debug.Log("VRSL Control Panel: Applying Changes!");
         ApplyChangesToFixtures(true, false, false);
@@ -116,6 +118,8 @@ public partial class VRSL_ManagerWindow
        // copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
         copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
         copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
+        copyTofixture.P_enableThemeColorSampling = copyFromfixture.P_enableThemeColorSampling;
+        copyTofixture.P_enableColorTextureSampling = copyFromfixture.P_enableColorTextureSampling;
 
         Debug.Log("VRSL Control Panel: Applying Changes!");
         ApplyChangesToFixtures(true, false, false);
@@ -157,6 +161,8 @@ public partial class VRSL_ManagerWindow
 
         copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
         copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
+        copyTofixture.P_enableThemeColorSampling = copyFromfixture.P_enableThemeColorSampling;
+        copyTofixture.P_enableColorTextureSampling = copyFromfixture.P_enableColorTextureSampling;
       //  copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
         Debug.Log("VRSL Control Panel: Applying Changes!");
         ApplyChangesToFixtures(true, false, false);
@@ -191,7 +197,7 @@ public partial class VRSL_ManagerWindow
        // copyTofixture.P_coneZRotation = copyFromfixture.P_coneZRotation;
         copyTofixture.P_lightColorTint = copyFromfixture.P_lightColorTint;
        // copyTofixture.P_maxConeLength = copyFromfixture.P_maxConeLength;
-       // copyTofixture.P_delay = copyFromfixture.P_delay;
+        copyTofixture.P_delay = copyFromfixture.P_delay;
         copyTofixture.P_enableAudioLink = copyFromfixture.P_enableAudioLink;
         copyTofixture.P_enableColorChord = copyFromfixture.P_enableColorChord;
        // copyTofixture.P_enableAutoSpin = copyFromfixture.P_enableAutoSpin;
@@ -201,6 +207,8 @@ public partial class VRSL_ManagerWindow
        // copyTofixture.P_laserThickness = copyFromfixture.P_laserThickness;
         copyTofixture.P_textureSamplingCoordinates = copyFromfixture.P_textureSamplingCoordinates;
         copyTofixture.P_themeColorTarget = copyFromfixture.P_themeColorTarget;
+        copyTofixture.P_enableThemeColorSampling = copyFromfixture.P_enableThemeColorSampling;
+        copyTofixture.P_enableColorTextureSampling = copyFromfixture.P_enableColorTextureSampling;
        // copyTofixture.P_spinSpeed = copyFromfixture.P_spinSpeed;
         Debug.Log("VRSL Control Panel: Applying Changes!");
         ApplyChangesToFixtures(true, false, false);

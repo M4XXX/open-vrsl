@@ -1,6 +1,5 @@
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -11,112 +10,79 @@ namespace VRSL.EditorScripts
 {
     public class VRSL_MaterialExporter : Editor
     {
-        [MenuItem("VRSL/Utilties/Generate Unique VRSL Materials", priority = 251)]
+        const string UndoName = "Generate Unique VRSL Materials";
+
+        [MenuItem("VRSL/Utilities/Generate Unique VRSL Materials", priority = 251)]
         public static void GenerateUniqueVRSLMaterials()
         {
-            //Get target folder and scene name
-            string folderPath = EditorUtility.OpenFolderPanel("Select Folder To Save Materials In","Assets", "");
-            try
-            {        
-                int assetIndex = folderPath.IndexOf("Assets");
-                folderPath = folderPath.Substring(assetIndex);
-            }
-            catch (Exception e)
+            string folderPath = EditorUtility.OpenFolderPanel("Select Folder To Save Materials In", "Assets", "");
+            if(string.IsNullOrEmpty(folderPath)){return;} //Cancelled
+            if(folderPath != Application.dataPath && !folderPath.StartsWith(Application.dataPath + "/"))
             {
-                Debug.LogError(e.Message);
+                Debug.LogError("VRSL Material Exporter: Please select a folder inside the Assets folder of this project.");
                 return;
             }
+            GenerateUniqueVRSLMaterials("Assets" + folderPath.Substring(Application.dataPath.Length));
+        }
+
+        /// <summary>Copies all VRSL materials of the open scene to a new folder and uses the copies in the scene.</summary>
+        public static void GenerateUniqueVRSLMaterials(string folderPath)
+        {
             string sceneName = SceneManager.GetActiveScene().name;
-            //Find all objects in scene and get their materials if they are VRSL materials
-            Transform[] transforms = FindObjectsOfType<Transform>();
-            Dictionary<string,Material> vrslMats = new Dictionary<string, Material>();
-            for(int i = 0; i < transforms.Length; i++)
+            Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            List<Material> originals = renderers.SelectMany(r => r.sharedMaterials)
+                .Where(m => m != null && m.name.StartsWith("VRSL")).Distinct().ToList();
+            if(originals.Count == 0)
             {
-                Renderer rend = transforms[i].gameObject.GetComponent<Renderer>();
-                if(rend == null){continue;}
-                Material mat = rend.sharedMaterial;
-                if(!vrslMats.ContainsValue(mat))
-                {
-                    if(mat.name.StartsWith("VRSL"))
-                    {
-                        try{
-                        vrslMats.Add(mat.name, mat);
-                        }
-                        catch(ArgumentException e)
-                        {
-                            string trace = e.StackTrace;
-                        }
-                    }
-                }
-            }
-            //Make copies of materials and save them to folder
-            Dictionary<string,Material> vrslMatsCopy = new Dictionary<string,Material>(vrslMats);
-            var keys = new List<string>(vrslMatsCopy.Keys);
-            string newFolderName = "VRSLMaterials-" + sceneName;
-            AssetDatabase.CreateFolder(folderPath, newFolderName);
-            foreach (string key in keys)
-            {
-                vrslMatsCopy[key] = new Material(vrslMats[key]);
-                vrslMatsCopy[key].name = sceneName + "-" + vrslMatsCopy[key].name;
-                AssetDatabase.CreateAsset(vrslMatsCopy[key], folderPath + "/" + newFolderName + "/" + vrslMatsCopy[key].name + ".mat");
-            }
-            //Apply new materials to objects.
-            for(int i = 0; i < transforms.Length; i++)
-            {
-                Renderer rend = transforms[i].gameObject.GetComponent<Renderer>();
-                if(rend == null){continue;}
-                Material mat = rend.sharedMaterial;
-                if(vrslMats.ContainsValue(mat))
-                {
-                    mat = vrslMatsCopy[mat.name];
-                }
-                rend.material = mat;
-                Undo.RecordObject(rend, "Generate Unique VRSL Materials");
-                if(PrefabUtility.IsPartOfAnyPrefab(rend))
-                {
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(rend);
-                }
+                Debug.LogWarning("VRSL Material Exporter: No VRSL materials found in this scene.");
+                return;
             }
 
-                VRSL_LocalUIControlPanel controlPanel = FindFirstObjectByType<VRSL_LocalUIControlPanel>();
-                if(controlPanel != null)
+            //Make copies of materials and save them to folder
+            string newFolder = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(folderPath, "VRSLMaterials-" + sceneName));
+            Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+            foreach(Material original in originals)
+            {
+                Material copy = new Material(original);
+                AssetDatabase.CreateAsset(copy, AssetDatabase.GenerateUniqueAssetPath(newFolder + "/" + sceneName + "-" + original.name + ".mat"));
+                copies[original] = copy;
+            }
+
+            //Apply new materials to objects.
+            foreach(Renderer rend in renderers)
+            {
+                Material[] materials = rend.sharedMaterials;
+                if(!Replace(materials, copies)){continue;}
+                Undo.RecordObject(rend, UndoName);
+                rend.sharedMaterials = materials;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rend);
+            }
+
+            VRSL_LocalUIControlPanel controlPanel = FindFirstObjectByType<VRSL_LocalUIControlPanel>(FindObjectsInactive.Include);
+            if(controlPanel != null)
+            {
+                Undo.RecordObject(controlPanel, UndoName);
+                Replace(controlPanel.laserMaterials, copies);
+                Replace(controlPanel.fixtureMaterials, copies);
+                Replace(controlPanel.discoBallMaterials, copies);
+                Replace(controlPanel.projectionMaterials, copies);
+                Replace(controlPanel.volumetricMaterials, copies);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(controlPanel);
+            }
+        }
+
+        static bool Replace(Material[] materials, Dictionary<Material, Material> copies)
+        {
+            bool changed = false;
+            for(int i = 0; materials != null && i < materials.Length; i++)
+            {
+                if(materials[i] != null && copies.TryGetValue(materials[i], out Material copy))
                 {
-                    for(int i = 0; i < controlPanel.laserMaterials.Length; i++){
-                        if(vrslMats.ContainsValue(controlPanel.laserMaterials[i]))
-                        {
-                            controlPanel.laserMaterials[i] = vrslMatsCopy[controlPanel.laserMaterials[i].name];
-                        }
-                    }
-                    for(int i = 0; i < controlPanel.fixtureMaterials.Length; i++){
-                        if(vrslMats.ContainsValue(controlPanel.fixtureMaterials[i]))
-                        {
-                            controlPanel.fixtureMaterials[i] = vrslMatsCopy[controlPanel.fixtureMaterials[i].name];
-                        }
-                    }
-                    for(int i = 0; i < controlPanel.discoBallMaterials.Length; i++){
-                        if(vrslMats.ContainsValue(controlPanel.discoBallMaterials[i]))
-                        {
-                            controlPanel.discoBallMaterials[i] = vrslMatsCopy[controlPanel.discoBallMaterials[i].name];
-                        }
-                    }
-                    for(int i = 0; i < controlPanel.projectionMaterials.Length; i++){
-                        if(vrslMats.ContainsValue(controlPanel.projectionMaterials[i]))
-                        {
-                            controlPanel.projectionMaterials[i] = vrslMatsCopy[controlPanel.projectionMaterials[i].name];
-                        }
-                    }
-                    for(int i = 0; i < controlPanel.volumetricMaterials.Length; i++){
-                        if(vrslMats.ContainsValue(controlPanel.volumetricMaterials[i]))
-                        {
-                            controlPanel.volumetricMaterials[i] = vrslMatsCopy[controlPanel.volumetricMaterials[i].name];
-                        }
-                    }
-                    Undo.RecordObject(controlPanel, "Generate Unique VRSL Materials");
-                    if(PrefabUtility.IsPartOfAnyPrefab(controlPanel))
-                    {
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(controlPanel);
-                    }
+                    materials[i] = copy;
+                    changed = true;
                 }
+            }
+            return changed;
         }
     }
 }

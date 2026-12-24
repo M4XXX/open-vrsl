@@ -35,6 +35,7 @@ public partial class VRSL_ManagerWindow
 {
     private static void LoadLogo()
     {
+        if(logo != null && github != null && discord != null && twitter != null) { return; }
         logo = Resources.Load("VRStageLighting-Logo") as Texture;
         github = Resources.Load("github-logo") as Texture;
         discord = Resources.Load("discord-logo") as Texture;

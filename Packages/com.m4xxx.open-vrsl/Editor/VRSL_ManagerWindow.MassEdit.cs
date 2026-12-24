@@ -145,6 +145,7 @@ public partial class VRSL_ManagerWindow
                     }
                     foreach(MeshRenderer rend in fixture.light.objRenderers)
                     {
+                        if(rend == null){continue;}
                         if(rend.gameObject.name.Contains("Projection"))
                         {
                             if(rend.gameObject.name.Contains("Fixture"))
@@ -173,6 +174,7 @@ public partial class VRSL_ManagerWindow
                     {
                         foreach(MeshRenderer rend in fixture.light.objRenderers)
                         {
+                            if(rend == null){continue;}
                             if(rend.gameObject.name.Contains("Projection"))
                             {
                                 if(rend.gameObject.name.Contains("Fixture"))
@@ -246,6 +248,7 @@ public partial class VRSL_ManagerWindow
                     }
                     foreach(MeshRenderer rend in fixture.light.objRenderers)
                     {
+                        if(rend == null){continue;}
                         int type = fixture.light.gameObject.name.Contains("Spot") ? 1 : 0;
                         type = fixture.light.gameObject.name.Contains("Wash") ? 2 : type;
                         if(type > 0)
@@ -255,7 +258,9 @@ public partial class VRSL_ManagerWindow
                                 MeshFilter mf = rend.gameObject.GetComponent<MeshFilter>();
                                 if(mf)
                                 {
-                                    mf.mesh = type == 1 ? spotMesh : washMesh;
+                                    Undo.RecordObject(mf, "Set Volumetric Mesh Quality");
+                                    mf.sharedMesh = type == 1 ? spotMesh : washMesh;
+                                    PrefabUtility.RecordPrefabInstancePropertyModifications(mf);
                                 }
                             }
                         }
@@ -275,6 +280,7 @@ public partial class VRSL_ManagerWindow
                 }
                 foreach(MeshRenderer rend in fixture.light.objRenderers)
                 {
+                    if(rend == null){continue;}
                     int type = fixture.light.gameObject.name.Contains("Spot") ? 1 : 0;
                     type = fixture.light.gameObject.name.Contains("Wash") ? 2 : type;
                     if(type > 0)
@@ -284,7 +290,9 @@ public partial class VRSL_ManagerWindow
                             MeshFilter mf = rend.gameObject.GetComponent<MeshFilter>();
                             if(mf)
                             {
-                                mf.mesh = type == 1 ? audioSpotMesh : audioWashMesh;
+                                Undo.RecordObject(mf, "Set Volumetric Mesh Quality");
+                                mf.sharedMesh = type == 1 ? audioSpotMesh : audioWashMesh;
+                                PrefabUtility.RecordPrefabInstancePropertyModifications(mf);
                             }
                         }
                     }
@@ -296,7 +304,7 @@ public partial class VRSL_ManagerWindow
     static void MassApplyIDs()
     {
         int prefabID = 100;
-       // int nullPrefabID = 0;
+        FixturePrefabID unlinked = new FixturePrefabID(0); //Fixtures without a prefab start at 0.
         Dictionary<UnityEngine.Object, FixturePrefabID> prefabDict = new Dictionary<UnityEngine.Object, FixturePrefabID>();
         for(int i = 0; i < universes.Length; i++)
         {
@@ -307,9 +315,14 @@ public partial class VRSL_ManagerWindow
             foreach(DMXListItem fixture in universes[i])
             {
                 //Find the prefab this fixture is connected to
+                if(fixture == null || fixture.light == null){continue;}
                 UnityEngine.Object prefab = PrefabUtility.GetCorrespondingObjectFromOriginalSource(fixture.light.gameObject);
                 //If the prefab is in the dictionary...
-                if(prefabDict.ContainsKey(prefab))
+                if(prefab == null)
+                {
+                    unlinked.fixtures.Add(fixture);
+                }
+                else if(prefabDict.ContainsKey(prefab))
                 {
                     //add the current fixture to the list in the struct key of the dictionary
                     prefabDict[prefab].fixtures.Add(fixture);
@@ -319,14 +332,7 @@ public partial class VRSL_ManagerWindow
                 {
                     
                     ///Create a new dictionary entry with the prefab origin as the key, and a new struct with the a new base prefab ID
-                    if(prefab == null)
-                    {
-                        prefabDict.Add(prefab, new FixturePrefabID(0));
-                    }
-                    else
-                    {
-                        prefabDict.Add(prefab, new FixturePrefabID(prefabID));
-                    }
+                    prefabDict.Add(prefab, new FixturePrefabID(prefabID));
                     //increment the base ID by 100
                     prefabID += 100;
                     //then add the fixture to the list in the struct key of the dictionary
@@ -335,6 +341,7 @@ public partial class VRSL_ManagerWindow
                 }
             }
         }
+        unlinked.AssignIDs();
         foreach(var prefabEntry in prefabDict)
         {
             prefabEntry.Value.AssignIDs();

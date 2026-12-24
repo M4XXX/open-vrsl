@@ -396,7 +396,7 @@ public partial class VRSL_ManagerWindow
 
                 lightbar_h = gi_lightbar_h;
                 lightbar_v = gi_lightbar_v;
-                lightbar_a = gi_lightbar_v;
+                lightbar_a = gi_lightbar_a;
 
                 parlight_h = gi_parlight_h;
                 parlight_v = gi_parlight_v;

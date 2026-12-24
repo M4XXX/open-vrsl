@@ -36,23 +36,104 @@ namespace VRSL.EditorScripts
     [Serializable]
     public struct JSONDMXFixtureData_Container
     {
-        public JSONDMXFixtureData_Container(JSONDMXFixtureData[] d)
+        public JSONDMXFixtureData_Container(JSONDMXFixtureData[] d, DMXReadbackData[] r)
         {
             fixtures = d;
+            readbacks = r;
         }
         public JSONDMXFixtureData[] fixtures;
+        public DMXReadbackData[] readbacks;
+    }
+    /// <summary>One DMX channel used by a GPU readback add-on object, such as an animation or a particle system.</summary>
+    [Serializable]
+    public struct DMXReadbackData
+    {
+        const string ScriptName = "VRSL.VRSL_ReadBackFunction";
+        public const string Definition = "GPU Readback";
+
+        public string name;
+        public string type;
+        public int channel;
+        public int universe;
+        public Vector3 position;
+        public Vector3 rotation;
+
+        //The add-on is optional and lives in the project's own assembly, so its data can only be read by name.
+        public static void AddFrom(GameObject go, List<DMXReadbackData> output)
+        {
+            foreach(MonoBehaviour script in go.GetComponents<MonoBehaviour>())
+            {
+                if(script == null || script.GetType().FullName != ScriptName){continue;}
+                SerializedObject so = new SerializedObject(script);
+                SerializedProperty types = so.FindProperty("readTypes");
+                SerializedProperty names = so.FindProperty("dataPointNames");
+                SerializedProperty channels = so.FindProperty("dmxChannels");
+                SerializedProperty universes = so.FindProperty("dmxUnviverses"); //Spelled like this in the add-on.
+                SerializedProperty size = so.FindProperty("size");
+                if(types == null || names == null || channels == null || universes == null || size == null)
+                {
+                    UnityEngine.Debug.LogWarning("VRSL Patch Exporter: Skipped " + go.name + ", because this version of the GPU readback add-on is not supported.", go);
+                    continue;
+                }
+                int count = Mathf.Min(size.intValue, types.arraySize, names.arraySize, channels.arraySize, universes.arraySize);
+                for(int i = 0; i < count; i++)
+                {
+                    string[] typeNames = types.GetArrayElementAtIndex(i).enumNames;
+                    int typeIndex = types.GetArrayElementAtIndex(i).enumValueIndex;
+                    string type = typeIndex >= 0 && typeIndex < typeNames.Length ? typeNames[typeIndex] : "";
+                    if(!HasTarget(so, type, i)){continue;}
+                    string label = names.GetArrayElementAtIndex(i).stringValue;
+                    output.Add(new DMXReadbackData
+                    {
+                        name = string.IsNullOrEmpty(label) ? go.name + " " + (i + 1) : label,
+                        type = type,
+                        channel = Mathf.Max(1, channels.GetArrayElementAtIndex(i).intValue),
+                        universe = Mathf.Max(1, universes.GetArrayElementAtIndex(i).intValue),
+                        position = go.transform.position,
+                        rotation = go.transform.eulerAngles
+                    });
+                }
+            }
+        }
+
+        //New entries are empty until something is assigned to them. Those do not use a channel yet.
+        static bool HasTarget(SerializedObject so, string type, int index)
+        {
+            string field;
+            switch(type)
+            {
+                case "Animation": field = "animators"; break;
+                case "Particles": field = "particlesSystems"; break;
+                case "Event": field = "targetFunctions"; break;
+                case "ObjectToggle": field = "toggleGameobjects"; break;
+                default: return true;
+            }
+            SerializedProperty targets = so.FindProperty(field);
+            return targets == null || (index < targets.arraySize && targets.GetArrayElementAtIndex(index).objectReferenceValue != null);
+        }
+
+        public JSONDMXFixtureData ToFixture(int id)
+        {
+            return new JSONDMXFixtureData
+            {
+                id = id, name = name, channel = channel, universe = universe,
+                fixtureDefinition = Definition, fixtureDefintion = Definition, channelNames = new string[]{"Value"},
+                position = position, rotation = rotation
+            };
+        }
     }
     [Serializable]
     public struct JSONDMXFixtureData
     {
-        public JSONDMXFixtureData(DMXFixtureData fixture, string[] fixtureTypes, string[] cd)
+        public JSONDMXFixtureData(DMXFixtureData fixture, VRSL_FixtureDefinitions definitions)
         {
             name = fixture.name;
             id = fixture.fixtureID;
-            channel = fixture.dmxChannel;
-            universe = fixture.dmxUniverse;
-            fixtureDefinition = fixtureDefintion = fixtureTypes[fixture.fixtureDefintion];
-            channelNames = cd;
+            Vector2Int address = fixture.GetAddress();
+            channel = address.x;
+            universe = address.y;
+            fixtureDefinition = fixtureDefintion = definitions.GetName(fixture.fixtureDefintion);
+            channelNames = definitions.GetChannelDefinition(fixture.fixtureDefintion);
             position = fixture.position;
             rotation = fixture.rotation.eulerAngles;
             invertPan = fixture.invertPan;
@@ -165,6 +246,13 @@ namespace VRSL.EditorScripts
 
 
         }
+        //Channel (x) and universe (y). Fixtures in sector mode do not use the channel and universe fields.
+        public Vector2Int GetAddress()
+        {
+            if(!useLegacySectorMode){return new Vector2Int(dmxChannel, dmxUniverse);}
+            int index = Mathf.Abs(sector * 13) + (singleChannelMode ? Mathf.Abs(Channel) : 0);
+            return new Vector2Int((index % 520) + 1, (index / 520) + 1);
+        }
         public string name;
         public Vector3 position;
         public Quaternion rotation;
@@ -215,6 +303,8 @@ namespace VRSL.EditorScripts
         public string[] idStrings;
         [HideInInspector]
         public DMXFixtureData[] data;
+        [HideInInspector]
+        public DMXReadbackData[] readbacks = new DMXReadbackData[0];
 
         private VRSL_LocalUIControlPanel panel;
 
@@ -253,8 +343,10 @@ namespace VRSL.EditorScripts
             UnityEngine.Debug.Log("Saving Fixture Data...");
             List<GameObject> sceneObjects = GetAllObjectsOnlyInScene();
             List<VRStageLighting_DMX_Static> sceneFixtures = new List<VRStageLighting_DMX_Static>();
+            List<DMXReadbackData> sceneReadbacks = new List<DMXReadbackData>();
             foreach(GameObject go in sceneObjects)
             {
+                DMXReadbackData.AddFrom(go, sceneReadbacks);
 #if UDONSHARP
                 #pragma warning disable 0618 //suppressing obsoletion warnings
                 VRStageLighting_DMX_Static lightScript = go.GetUdonSharpComponent<VRStageLighting_DMX_Static>();
@@ -268,8 +360,9 @@ namespace VRSL.EditorScripts
                 }
             }
             VRStageLighting_DMX_Static[] fixtures = sceneFixtures.ToArray();
-            if(fixtures.Length > 0)
+            if(fixtures.Length > 0 || sceneReadbacks.Count > 0)
             {
+                readbacks = sceneReadbacks.OrderBy(r => r.universe).ThenBy(r => r.channel).ToArray();
                 targetScene = SceneManager.GetActiveScene();
                 scenePath = targetScene.path;
                 //this.name += "_" + targetScene.name;
@@ -510,6 +603,15 @@ namespace VRSL.EditorScripts
             }
             return hasLocalPanel;
         }
+        VRSL_FixtureDefinitions LoadDefinitions()
+        {
+            VRSL_FixtureDefinitions definitions = AssetDatabase.LoadAssetAtPath<VRSL_FixtureDefinitions>(AssetDatabase.GUIDToAssetPath(panel.fixtureDefGUID));
+            if(definitions == null)
+            {
+                UnityEngine.Debug.LogError("VRSL Patch Exporter: The fixture definition file is missing. Select one in the VRSL Control Panel window.");
+            }
+            return definitions;
+        }
         //Path of an export file next to this asset, with the same name.
         string ExportPath(string extension)
         {
@@ -519,12 +621,15 @@ namespace VRSL.EditorScripts
         public void ToPDF()
         {
             if(CheckForLocalPanel() == false || data == null){return;}
-            VRSL_FixtureDefinitions fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
-            string[] definitions = fixDefAsset.GetNames();
+            VRSL_FixtureDefinitions fixDefAsset = LoadDefinitions();
+            if(fixDefAsset == null){return;}
             List<string[]> rows = data.OrderBy(f => f.fixtureID).Select(f => new string[]
             {
-                f.fixtureID.ToString(), f.name, definitions[f.fixtureDefintion], f.dmxUniverse.ToString(), f.dmxChannel.ToString()
-            }).ToList();
+                f.fixtureID.ToString(), f.name, fixDefAsset.GetName(f.fixtureDefintion), f.GetAddress().y.ToString(), f.GetAddress().x.ToString()
+            }).Concat(readbacks.Select(r => new string[]
+            {
+                "", r.name, "Readback: " + r.type, r.universe.ToString(), r.channel.ToString()
+            })).ToList();
             string filePath = ExportPath(".pdf");
             VRSL_PatchPdfWriter.Write(filePath, this.name, rows);
             AssetDatabase.Refresh();
@@ -537,14 +642,14 @@ namespace VRSL.EditorScripts
             {
                 try
                 {
-                    VRSL_FixtureDefinitions fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
+                    VRSL_FixtureDefinitions fixDefAsset = LoadDefinitions();
+                    if(fixDefAsset == null){return "FAILED";}
                     JSONDMXFixtureData[] jsonFixtureData = new JSONDMXFixtureData[data.Length];
-                    string[] definitions = fixDefAsset.GetNames();
                     for(int i = 0; i < jsonFixtureData.Length; i++)
                     {
-                        jsonFixtureData[i] = new JSONDMXFixtureData(data[i], definitions, fixDefAsset.GetChannelDefinition(data[i].fixtureDefintion));
+                        jsonFixtureData[i] = new JSONDMXFixtureData(data[i], fixDefAsset);
                     }
-                    JSONDMXFixtureData_Container jsonContainer = new JSONDMXFixtureData_Container(jsonFixtureData);
+                    JSONDMXFixtureData_Container jsonContainer = new JSONDMXFixtureData_Container(jsonFixtureData, readbacks);
                     string json = JsonUtility.ToJson(jsonContainer, true);
                     string filePath = ExportPath(".json");
                     File.WriteAllText(filePath, json);
@@ -1343,14 +1448,18 @@ namespace VRSL.EditorScripts
             if(CheckForLocalPanel())
             {
 
-                VRSL_FixtureDefinitions fixDefAsset = (VRSL_FixtureDefinitions) AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(panel.fixtureDefGUID), typeof(VRSL_FixtureDefinitions));
+                VRSL_FixtureDefinitions fixDefAsset = LoadDefinitions();
+                if(fixDefAsset == null){return;}
                 JSONDMXFixtureData[] jsonFixtureData = new JSONDMXFixtureData[data.Length];
-                string[] definitions = fixDefAsset.GetNames();
                 for(int i = 0; i < jsonFixtureData.Length; i++)
                 {
-                    jsonFixtureData[i] = new JSONDMXFixtureData(data[i], definitions, fixDefAsset.GetChannelDefinition(data[i].fixtureDefintion));
+                    jsonFixtureData[i] = new JSONDMXFixtureData(data[i], fixDefAsset);
                 }
 
+                int firstReadbackId = jsonFixtureData.Length == 0 ? 1 : jsonFixtureData.Max(f => f.id) + 1;
+                JSONDMXFixtureData[] allFixtures = jsonFixtureData.Concat(readbacks.Select((r, i) => r.ToFixture(firstReadbackId + i))).ToArray();
+                var gdtfFiles = fixDefAsset.definitions.Select(d => new KeyValuePair<string, string[]>(d.name, d.channelNames)).ToList();
+                if(readbacks.Length > 0){gdtfFiles.Add(new KeyValuePair<string, string[]>(DMXReadbackData.Definition, new string[]{"Value"}));}
 
                 string filePath = ExportPath(".mvr");
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -1358,7 +1467,7 @@ namespace VRSL.EditorScripts
                     using (var archive = new ZipArchive(fileStream, ZipArchiveMode.Create, true))
                     {
                             //CREATE SCENE DESCRIPTION ////////////////////////////////////////
-                            var sceneDescriptionBytes = Encoding.UTF8.GetBytes(GeneralSceneDescriptionXML(jsonFixtureData));
+                            var sceneDescriptionBytes = Encoding.UTF8.GetBytes(GeneralSceneDescriptionXML(allFixtures));
                             var sceneDescriptionName = "GeneralSceneDescription.xml";
                             var sceneDescriptionEntry = archive.CreateEntry(sceneDescriptionName, System.IO.Compression.CompressionLevel.NoCompression);
                             using (var zipStream = sceneDescriptionEntry.Open())
@@ -1366,9 +1475,9 @@ namespace VRSL.EditorScripts
                                 zipStream.Write(sceneDescriptionBytes, 0, sceneDescriptionBytes.Length);
                             }
                             /////////////////////////////////////////////////////////////////
-                            for(int i = 0; i < fixDefAsset.definitions.Length; i++)
+                            foreach(KeyValuePair<string, string[]> gdtf in gdtfFiles)
                             {
-                                var defName = fixDefAsset.definitions[i].name + ".gdtf";
+                                var defName = gdtf.Key + ".gdtf";
                                 var fixDefEntry = archive.CreateEntry(defName, System.IO.Compression.CompressionLevel.NoCompression);
 
 
@@ -1379,7 +1488,7 @@ namespace VRSL.EditorScripts
                                 {
                                     using (var defArchive = new ZipArchive(memoryStream, ZipArchiveMode.Create, true))
                                     {
-                                        var descriptionBytes = Encoding.UTF8.GetBytes(FixtureDefinitionXML(fixDefAsset.definitions[i].name, fixDefAsset.definitions[i].channelNames));
+                                        var descriptionBytes = Encoding.UTF8.GetBytes(FixtureDefinitionXML(gdtf.Key, gdtf.Value));
                                         var descriptionEntry = defArchive.CreateEntry("description.xml", System.IO.Compression.CompressionLevel.NoCompression);
                                         using (var fixDefZipStream = descriptionEntry.Open())
                                         {
@@ -1472,6 +1581,14 @@ namespace VRSL.EditorScripts
                         EditorGUILayout.LabelField("DMX Channel: " + settings.data[i].dmxChannel);
                         EditorGUILayout.EndHorizontal();
                     }
+                }
+                foreach(DMXReadbackData readback in settings.readbacks)
+                {
+                    EditorGUILayout.BeginHorizontal("box");
+                    EditorGUILayout.LabelField(readback.name + " (Readback)");
+                    EditorGUILayout.LabelField("DMX Universe: " + readback.universe, GUILayout.Width(100f));
+                    EditorGUILayout.LabelField("DMX Channel: " + readback.channel);
+                    EditorGUILayout.EndHorizontal();
                 }
             }
 

@@ -467,6 +467,8 @@ public class AudioLinkListItem
         laser.ConeWidth = P_coneWidth = Z_coneWidth;
         laser.ConeLength = P_coneLength = Z_coneLength;
         laser.LaserScroll = P_laserScroll = Z_laserScroll;
+        laser.ConeFlatness = P_coneFlatness = Z_coneFlatness;
+        laser.LaserThickness = P_laserThickness = Z_laserThickness;
         laser.foldout = false;
 #if UDONSHARP
         #pragma warning disable 0618 //suppressing obsoletion warnings
@@ -561,6 +563,7 @@ public class AudioLinkListItem
         so.FindProperty("enableThemeColorSampling").boolValue = P_enableThemeColorSampling;
         so.FindProperty("themeColorTarget").intValue = P_themeColorTarget;
 
+        so.FindProperty("coneFlatness").floatValue = P_coneFlatness;
         so.FindProperty("coneXRotation").floatValue = P_coneXRotation;
         so.FindProperty("coneYRotation").floatValue = P_coneYRotation;
         so.FindProperty("coneZRotation").floatValue = P_coneZRotation;
@@ -594,6 +597,7 @@ public class AudioLinkListItem
         laser.ThemeColorSampling = Z_enableThemeColorSampling = P_enableThemeColorSampling;
         laser.ThemeColorTarget = Z_themeColorTarget = P_themeColorTarget;
 
+        laser.ConeFlatness = Z_coneFlatness = P_coneFlatness;
         laser.ConeXRotation = Z_coneXRotation = P_coneXRotation;
         laser.ConeYRotation = Z_coneYRotation = P_coneYRotation;
         laser.ConeZRotation = Z_coneZRotation = P_coneZRotation;
