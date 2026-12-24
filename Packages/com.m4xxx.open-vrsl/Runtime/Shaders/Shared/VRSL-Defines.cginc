@@ -162,6 +162,19 @@ inline float4 VRSLProjectionPosition(float4 clipPos)
 #define VRSL_BEHIND_PROJECTION(sceneEyeDepth, clipPos) ((sceneEyeDepth) > (clipPos).w)
 //Collapses depth based geometry when there is no depth to project onto.
 #define VRSL_REQUIRE_DEPTH(clipPos) clipPos = VRSL_DEPTH_AVAILABLE ? VRSLProjectionPosition(clipPos) : float4(0,0,0,0);
+//Projections multiply the surface they hit, which needs HDR to get bright. Without HDR (Android and iOS) the control
+//panel sets the blend source to One. The light is then added as if it hit a dark gray surface, and keeps its color.
+float _ProjectionBlendSrc;
+#define VRSL_ASSUMED_SURFACE_BRIGHTNESS 0.03
+inline float4 VRSLProjectionOutput(float4 col)
+{
+    if(_ProjectionBlendSrc == 1)
+    {
+        col.rgb *= VRSL_ASSUMED_SURFACE_BRIGHTNESS;
+        col.rgb /= max(1.0, max(col.r, max(col.g, col.b)));
+    }
+    return col;
+}
 sampler2D _LightMainTex, _ProjectionMainTex;
 float4 _LightMainTex_ST;
 float _ProjectionUVMod, _UseWorldNorm, _ProjectionRotation, _ProjectionUVMod2, _ProjectionUVMod3, _ProjectionUVMod4, _ProjectionUVMod5, _ProjectionUVMod6, _ProjectionUVMod7, _ProjectionUVMod8;

@@ -6,6 +6,7 @@
 - An unrelated OSC message stopped the OSC grid reader and froze Unity when leaving play mode.
 - The OSC grid reader kept its port open after its object was removed or another scene was loaded.
 - Disco balls, and projections set to low quality, were invisible on Android and iOS.
+- Projections were very faint on Android and iOS, especially on dark floors.
 
 ### Changed
 - Installing Open VRSL removes the original VR Stage Lighting package, because both contain the same assets.

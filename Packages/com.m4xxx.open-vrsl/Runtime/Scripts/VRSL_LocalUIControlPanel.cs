@@ -343,6 +343,7 @@ namespace VRSL
             _SetTextureIDS();
             _RequestCameraDepth();
             _CheckDepthLightStatus();
+            _SetMobileProjectionBlend();
             _SetFinalIntensity();
             _SetFixtureIntensity();
             _SetVolumetricIntensity();
@@ -715,6 +716,24 @@ namespace VRSL
             #endif
         }
         
+        //Android and iOS have no HDR, so projections and disco balls add their light there instead of multiplying the surface.
+        void _SetMobileProjectionBlend()
+        {
+            #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            _AddProjectionLight(projectionMaterials);
+            _AddProjectionLight(discoBallMaterials);
+            #endif
+        }
+        void _AddProjectionLight(Material[] materials)
+        {
+            foreach(Material mat in materials)
+            {
+                if(mat == null){continue;}
+                mat.SetInt("_ProjectionBlendSrc", 1);
+                mat.SetInt("_BlendSrc", 1);
+            }
+        }
+
         void EnableCRTS(CustomRenderTexture[] rtArray)
         {
             foreach(CustomRenderTexture rt in rtArray)

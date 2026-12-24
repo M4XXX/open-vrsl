@@ -387,9 +387,9 @@ inline float CorrectedLinearEyeDepth(float z, float B)
                 #if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
                     clip(col.a - DITHER_THRESHOLDS[index]);
                     clip((((col.r + col.g + col.b)/3) * (_ClippingThreshold)) - DITHER_THRESHOLDS[index]);
-                    return col;
+                    return VRSLProjectionOutput(col);
                 #else
-                    return col;
+                    return VRSLProjectionOutput(col);
                 #endif
             }
             else

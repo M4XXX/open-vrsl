@@ -32,6 +32,7 @@
         [Enum(Off,0,On,1)] _ZWrite ("Z Write", Int) = 0
 		[Enum(Off,0,On,1)] _AlphaToCoverage ("Alpha To Coverage", Int) = 0
         [Enum(Off,0,One,1)] _BlendDst ("Destination Blend mode", Float) = 1
+        [HideInInspector] _ProjectionBlendSrc ("Projection Blend Source (Set By The Control Panel)", Int) = 2
 		[Enum(UnityEngine.Rendering.BlendOp)] _BlendOp ("Blend Operation", Float) = 0
         _ClippingThreshold ("Clipping Threshold", Range (0,1)) = 0.5
         _GlobalIntensityBlend("Global Intensity Blend", Range(0,1)) = 1
@@ -61,7 +62,7 @@
              Cull Front
              Ztest Greater
              ZWrite Off
-             Blend DstColor [_BlendDst]
+             Blend [_ProjectionBlendSrc] [_BlendDst]
              Lighting Off
              SeparateSpecular Off
              CGPROGRAM
@@ -200,9 +201,9 @@
                  #ifdef _ALPHATEST_ON
                     clip(col.a - DITHER_THRESHOLDS[index]);
                     clip((((col.r + col.g + col.b)/3) * (_ClippingThreshold)) - DITHER_THRESHOLDS[index]);
-                    return col;
+                    return VRSLProjectionOutput(col);
                  #else
-                 return col;
+                 return VRSLProjectionOutput(col);
                  #endif
              }
              ENDCG
@@ -227,7 +228,7 @@
             Cull Front
             Ztest Greater
             ZWrite  Off
-            Blend DstColor [_BlendDst]
+            Blend [_ProjectionBlendSrc] [_BlendDst]
             Lighting Off
 		    SeparateSpecular Off
              CGPROGRAM
@@ -367,9 +368,9 @@
                 #if defined(_ALPHATEST_ON) && !SHADER_API_GLES3
                     clip(col.a - DITHER_THRESHOLDS[index]);
                     clip((((col.r + col.g + col.b)/3) * (_ClippingThreshold)) - DITHER_THRESHOLDS[index]);
-                    return col;
+                    return VRSLProjectionOutput(col);
                 #else
-                return col;
+                return VRSLProjectionOutput(col);
                 #endif
              }
              ENDCG

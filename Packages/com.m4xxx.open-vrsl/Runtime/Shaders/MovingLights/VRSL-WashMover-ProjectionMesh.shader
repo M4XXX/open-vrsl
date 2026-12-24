@@ -106,6 +106,7 @@
         [Enum(Off,0,On,1)] _ZWrite ("Z Write", Int) = 0
 		[Enum(Off,0,On,1)] _AlphaToCoverage ("Alpha To Coverage", Int) = 0
         [Enum(Off,0,One,1)] _BlendDst ("Destination Blend mode", Float) = 1
+        [HideInInspector] _ProjectionBlendSrc ("Projection Blend Source (Set By The Control Panel)", Int) = 2
 		[Enum(UnityEngine.Rendering.BlendOp)] _BlendOp ("Blend Operation", Float) = 0
         _ClippingThreshold ("Clipping Threshold", Range (0,1)) = 0.5
 		//_Fade ("Fade mod", Range(0, 6)) = 1.5
@@ -158,7 +159,7 @@
             Cull Front
             Ztest GEqual
             ZWrite Off
-            Blend DstColor [_BlendDst]
+            Blend [_ProjectionBlendSrc] [_BlendDst]
             BlendOp Add
             Offset -1, -1
             Lighting Off
@@ -247,7 +248,7 @@
             Cull Front
             Ztest GEqual
             ZWrite Off
-            Blend  DstColor [_BlendDst]
+            Blend  [_ProjectionBlendSrc] [_BlendDst]
             BlendOp Add
 			Offset -1, -1
 			Lighting Off

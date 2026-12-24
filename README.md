@@ -25,7 +25,7 @@ DMX lights are controlled live from lighting software. AudioLink lights react to
 
 The pictures were rendered in Unity from the included prefabs with the same settings. PC uses HDR, bloom and color grading. The mobile pictures use the mobile shaders without HDR and post-processing. They are not screenshots from a headset or phone.
 
-**On mobile, projections and disco balls are much fainter**, because without HDR they can at most double the brightness of the surface they hit. Brighter floors and walls make them easier to see.
+On mobile, projections and disco balls are drawn without HDR. They look flatter on surfaces with strong patterns.
 
 Also included:
 
@@ -63,7 +63,7 @@ You can build the same scene for PC, Android and iOS. The example scenes build f
 | Feature | PC | Android and iOS |
 |---|---|---|
 | Light beams | Yes | Yes, without noise |
-| Projections, disco balls | Yes | Yes, but fainter, with SDK 3.9.0 or newer |
+| Projections, disco balls | Yes | Yes, with SDK 3.9.0 or newer |
 | Projections in mirrors | With a depth light | No |
 
 Your scene needs the VRSL control panel prefab. It requests the depth texture that projections are drawn with. This costs an extra depth pass, so if your world is too heavy on mobile, open **VRSL > Control Panel** and turn off **Use Depth Texture On Android And iOS**. Projections and disco balls are then hidden on mobile only.

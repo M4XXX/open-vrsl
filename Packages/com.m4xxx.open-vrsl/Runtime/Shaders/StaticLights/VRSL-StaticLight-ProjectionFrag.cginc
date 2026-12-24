@@ -175,9 +175,9 @@
                     col *= _AlphaProjectionIntensity;
                     clip(col.a - DITHER_THRESHOLDS[index]);
                     clip((((col.r + col.g + col.b)/3) * (_ClippingThreshold)) - DITHER_THRESHOLDS[index]);
-                    return col;
+                    return VRSLProjectionOutput(col);
                 #else
-                    return col;
+                    return VRSLProjectionOutput(col);
                 #endif
             }
             else

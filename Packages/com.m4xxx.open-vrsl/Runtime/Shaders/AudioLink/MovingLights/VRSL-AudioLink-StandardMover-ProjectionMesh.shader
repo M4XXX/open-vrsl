@@ -120,6 +120,7 @@ Shader "VRSL/AudioLink/Standard Mover/Projection"
 		
 		[Enum(Off,0,On,1)] _AlphaToCoverage ("Alpha To Coverage", Int) = 0
         [Enum(Off,0,One,1)] _BlendDst ("Destination Blend mode", Float) = 1
+        [HideInInspector] _ProjectionBlendSrc ("Projection Blend Source (Set By The Control Panel)", Int) = 2
 		[Enum(UnityEngine.Rendering.BlendOp)] _BlendOp ("Blend Operation", Float) = 0
         _ClippingThreshold ("Clipping Threshold", Range (0,1)) = 0.5
 		_MinimumBeamRadius ("Minimum Beam Radius", Range(0.001,1)) = 1
@@ -140,7 +141,7 @@ Shader "VRSL/AudioLink/Standard Mover/Projection"
             Cull Front
             Ztest GEqual
             ZWrite Off
-            Blend DstColor [_BlendDst]
+            Blend [_ProjectionBlendSrc] [_BlendDst]
             BlendOp Add
             Offset -1, -1
             Lighting Off
@@ -229,7 +230,7 @@ Shader "VRSL/AudioLink/Standard Mover/Projection"
             Cull Front
             Ztest GEqual
             ZWrite Off
-            Blend  DstColor [_BlendDst]
+            Blend  [_ProjectionBlendSrc] [_BlendDst]
             BlendOp Add	
 			Offset -1, -1
 			Lighting Off

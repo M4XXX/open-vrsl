@@ -103,6 +103,7 @@
 		[Enum(Off,0,On,1)] _AlphaToCoverage ("Alpha To Coverage", Int) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _BlendSrc ("Source Blend mode", Float) = 2
         [Enum(Off,0,One,1)] _BlendDst ("Destination Blend mode", Float) = 1
+        [HideInInspector] _ProjectionBlendSrc ("Projection Blend Source (Set By The Control Panel)", Int) = 2
 		[Enum(UnityEngine.Rendering.BlendOp)] _BlendOp ("Blend Operation", Float) = 0
         _ClippingThreshold ("Clipping Threshold", Range (0,1)) = 0.5
 		_AlphaProjectionIntensity ("Alpha Projection Intesnity", Range (0,1)) = 0.5
