@@ -18,12 +18,7 @@ MonoBehaviour:
     Channel;0;2;False;1;0;INT;0;False;1;INT;0\nNode;AmplifyShaderEditor.AbsOpNode;94;-429.3547,-431.7595;Inherit;False;1;0;INT;0;False;1;INT;0\nNode;AmplifyShaderEditor.BreakToComponentsNode;95;-219.9075,-443.9388;Inherit;False;FLOAT2;1;0;FLOAT2;0,0;False;16;FLOAT;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4;FLOAT;5;FLOAT;6;FLOAT;7;FLOAT;8;FLOAT;9;FLOAT;10;FLOAT;11;FLOAT;12;FLOAT;13;FLOAT;14;FLOAT;15\nNode;AmplifyShaderEditor.FunctionInput;96;-610.546,-263.0571;Inherit;False;DMX
     Grid IN;9;0;False;1;0;SAMPLER2D;0;False;1;SAMPLER2D;0\nNode;AmplifyShaderEditor.WireNode;98;667.6951,-142.8712;Inherit;False;1;0;SAMPLER2D;;False;1;SAMPLER2D;0\nNode;AmplifyShaderEditor.WireNode;97;-403.7713,-116.0654;Inherit;False;1;0;SAMPLER2D;;False;1;SAMPLER2D;0\nNode;AmplifyShaderEditor.SamplerNode;93;845.1604,-297.7689;Inherit;True;Property;_TextureSample0;Texture
     Sample 0;1;0;Create;True;0;0;0;False;0;False;-1;None;None;True;0;False;white;Auto;False;Object;-1;Auto;Texture2D;8;0;SAMPLER2D;;False;1;FLOAT2;0,0;False;2;FLOAT;0;False;3;FLOAT2;0,0;False;4;FLOAT2;0,0;False;5;FLOAT;1;False;6;FLOAT;0;False;7;SAMPLERSTATE;;False;5;COLOR;0;FLOAT;1;FLOAT;2;FLOAT;3;FLOAT;4\nNode;AmplifyShaderEditor.Compare;82;619.5942,-516.0674;Inherit;False;0;4;0;INT;0;False;1;INT;0;False;2;FLOAT2;0,0;False;3;FLOAT2;0,0;False;1;FLOAT2;0\nNode;AmplifyShaderEditor.CustomExpressionNode;78;-338.7133,-616.052;Inherit;False;uint
-    ch = abs(DMXChannel)@$uint x = ch % 13@$x = x == 0.0 ? 13.0 : x@$$float y = DMXChannel
-    / 13.0@$y = frac(y)== 0.00000 ? y - 1 : y@$$if(x == 13.0)${$y = DMXChannel >=
-    90 && DMXChannel <= 101 ? y - 1 : y@$        y = DMXChannel >= 160 && DMXChannel
-    <= 205 ? y - 1 : y@$        y = DMXChannel >= 326 && DMXChannel <= 404 ? y -
-    1 : y@$        y = DMXChannel >= 676 && DMXChannel <= 819 ? y - 1 : y@$       
-    y = DMXChannel >= 1339 ? y - 1 : y@$    }$$$float2 xAndy = float2(x,y)@$$return
+    ch = abs(DMXChannel)@$uint index = max(ch, 1u) - 1u@$float2 xAndy = float2((index % 13u) + 1u, index / 13u)@$$return
     xAndy@;2;Create;1;True;DMXChannel;INT;0;In;;Float;False;Base Read;False;False;0;;False;1;0;INT;0;False;1;FLOAT2;0\nNode;AmplifyShaderEditor.CustomExpressionNode;84;138.6942,-339.7674;Inherit;False;y
     = y + 1@$$float resMultiplierX = (_OSCGridRenderTextureRAW_TexelSize.z / 13)@$float2
     xyUV = float2(0.0,0.0)@$$xyUV.x = ((x * resMultiplierX) * _OSCGridRenderTextureRAW_TexelSize.x)@$xyUV.y

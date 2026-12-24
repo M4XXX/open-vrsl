@@ -67,38 +67,23 @@ float2 IndustryRead(int x, int y)
     return xyUV;
 }
 
-int getTargetRGBValue(uint universe)
+//Finds the grid cell of a DMX channel: x is the column (1 to 13), y the row (from 0) and z the color (0 red, 1 green, 2 blue).
+//Every universe takes up 520 cells (512 channels and 8 empty ones) and 3 universes share one color.
+//Only uses whole numbers, because dividing by 13 as a float rounds differently from GPU to GPU.
+uint3 getDMXCell(uint DMXChannel)
 {
-    universe -=1;
-    return floor((int)(universe / 3));
-    //returns 0 for red, 1 for green, 2, for blue
+    uint index = max(DMXChannel, 1u) - 1u;
+    uint cell = index % 1560u;
+    return uint3((cell % 13u) + 1u, cell / 13u, index / 1560u);
 }
 
 //function for getting the value on the DMX Grid in the bottom right corner configuration
 half getValueAtCoords(uint DMXChannel, TEXTURE2D_PARAM(tex, samplerTex))
 {
-    uint universe = ceil(((int) DMXChannel)/512.0);
-    int targetColor = getTargetRGBValue(universe);
-    
-    universe-=1;
-    DMXChannel = targetColor > 0 ? DMXChannel - (((universe - (universe % 3)) * 512)) - (targetColor * 24) : DMXChannel;
+    uint3 cell = getDMXCell(DMXChannel);
+    int targetColor = cell.z;
 
-    uint x = DMXChannel % 13; // starts at 1 ends at 13
-    x = x == 0.0 ? 13.0 : x;
-    half y = DMXChannel / 13.0; // starts at 1 // doubles as sector
-    y = frac(y)== 0.00000 ? y - 1 : y;
-    if(x == 13.0) //for the 13th channel of each sector... Go down a sector for these DMX Channel Ranges...
-    {
-        //I don't know why, but we need this for some reason otherwise the 13th channel gets shifted around improperly.
-        //I"m not sure how to express these exception ranges mathematically. Doing so would be much more cleaner though.
-        y = DMXChannel >= 90 && DMXChannel <= 101 ? y - 1 : y;
-        y = DMXChannel >= 160 && DMXChannel <= 205 ? y - 1 : y;
-        y = DMXChannel >= 326 && DMXChannel <= 404 ? y - 1 : y;
-        y = DMXChannel >= 676 && DMXChannel <= 819 ? y - 1 : y;
-        y = DMXChannel >= 1339 ? y - 1 : y;
-    }
-    
-    float2 xyUV = _EnableCompatibilityMode == 1 ? LegacyRead(x-1.0,y) : IndustryRead(x,(y + 1.0));
+    float2 xyUV = _EnableCompatibilityMode == 1 ? LegacyRead(cell.x - 1, cell.y) : IndustryRead(cell.x, cell.y + 1);
         
     float4 uvcoords = float4(xyUV.x, xyUV.y, 0, 0);
     half4 c = SAMPLE_TEXTURE2D_LOD(tex, samplerTex, xyUV, 0);
@@ -118,24 +103,16 @@ half getValueAtCoords(uint DMXChannel, TEXTURE2D_PARAM(tex, samplerTex))
     return value;
 }
 
-half getValueAtCoordsRaw(uint DMXChannel, TEXTURE2D_PARAM(tex, samplerTex))
+float getValueAtCoordsRaw(uint DMXChannel, TEXTURE2D_PARAM(tex, samplerTex))
 {
-    uint universe = ceil(((int) DMXChannel)/512.0);
-    int targetColor = getTargetRGBValue(universe);
+    uint3 cell = getDMXCell(DMXChannel);
+    int targetColor = cell.z;
 
-    universe-=1;
-    DMXChannel = targetColor > 0 ? DMXChannel - (((universe - (universe % 3)) * 512)) - (targetColor * 24) : DMXChannel;
-
-    uint x = DMXChannel % 13; // starts at 1 ends at 13
-    x = x == 0.0 ? 13.0 : x;
-    half y = DMXChannel / 13.0; // starts at 1 // doubles as sector
-    y = frac(y)== 0.00000 ? y - 1 : y;
-    
-    float2 xyUV = _EnableCompatibilityMode == 1 ? LegacyRead(x-1.0,y) : IndustryRead(x,(y + 1.0));
+    float2 xyUV = _EnableCompatibilityMode == 1 ? LegacyRead(cell.x - 1, cell.y) : IndustryRead(cell.x, cell.y + 1);
 
     float4 uvcoords = float4(xyUV.x, xyUV.y, 0,0);
     float4 c = SAMPLE_TEXTURE2D_LOD(tex, samplerTex, xyUV, 0);
-    half value = c.r;
+    float value = c.r;
     value = IF(targetColor > 0, c.g, value);
     value = IF(targetColor > 1, c.b, value);
     return value;
@@ -262,9 +239,9 @@ half getGoboSpinSpeed (uint DMXChannel)
 {
     #if defined(PROJECTION_YES) || defined(VOLUMETRIC_YES)
         half status = getValueAtCoords(DMXChannel + 10, TEXTURE2D_ARGS(_Udon_DMXGridRenderTexture, sampler_Udon_DMXGridRenderTexture));
-        half phase = getValueAtCoordsRaw(DMXChannel + 10, TEXTURE2D_ARGS(_Udon_DMXGridSpinTimer, sampler_Udon_DMXGridSpinTimer));
+        float phase = getValueAtCoordsRaw(DMXChannel + 10, TEXTURE2D_ARGS(_Udon_DMXGridSpinTimer, sampler_Udon_DMXGridSpinTimer));
         phase = checkPanInvertY() == 1 ? -phase : phase;
-        return status > 0.5 ? -phase * 4 : phase * 4;
+        return fmod(status > 0.5 ? -phase * 4 : phase * 4, 6.28318531); //One full turn, to stay precise in long sessions.
     #endif
     return 0.0;
 }

@@ -97,17 +97,8 @@ Shader "VRSL/Amplify/VRSL-AmplifySurface"
 		float2 BaseRead( int DMXChannel )
 		{
 			uint ch = abs(DMXChannel);
-			uint x = ch % 13;
-			x = x == 0.0 ? 13.0 : x;
-			float y = DMXChannel / 13.0;
-			y = frac(y)== 0.00000 ? y - 1 : y;
-			if(x == 13.0)
-			{
-			    y = DMXChannel >= 90 && DMXChannel <= 404 ? y - 1 : y;
-			    y = DMXChannel >= 676 && DMXChannel <= 819 ? y - 1 : y;
-			    y = DMXChannel >= 1339 ? y - 1 : y;
-			}
-			float2 xAndy = float2(x,y);
+			uint index = max(ch, 1u) - 1u;
+			float2 xAndy = float2((index % 13u) + 1u, index / 13u);
 			return xAndy;
 		}
 

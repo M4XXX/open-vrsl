@@ -64,14 +64,12 @@
                 // {
                     float4 p = _Udon_DMXGridStrobeTimer.SampleLevel(VRSL_PointClampSampler, IN.localTexcoord.xy, 0);
                     float4 s = _Udon_DMXGridRenderTexture.SampleLevel(VRSL_PointClampSampler, IN.localTexcoord.xy, 0);
-                    float phase = p.r;
-                    float status = getValue(s).r;
-                    half strobe = (sin(phase));//Get sin wave
-                    strobe = IF(strobe > 0.0, 1.0, 0.0);//turn to square wave
-                    //strobe = saturate(strobe);
-
-                    strobe = IF(status > 0.2, strobe, 1); //minimum channel threshold set
-                    return strobe;
+                    //In nine universe mode every color channel is a universe of its own.
+                    float3 phase = _NineUniverseMode == 1 && _EnableCompatibilityMode != 1 ? p.rgb : p.rrr;
+                    float3 status = getValue(s.rgb);
+                    float3 strobe = step(sin(phase), 0.0);
+                    strobe = 1.0 - strobe * step(0.2, status); //Square wave, always on below the minimum channel threshold.
+                    return float4(strobe, strobe.r);
                 // }
 
                 // else
