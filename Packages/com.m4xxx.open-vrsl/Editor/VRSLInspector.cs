@@ -1036,7 +1036,7 @@ public class VRSLInspector : ShaderGUI
             matEditor.ShaderProperty(_FixutreIntensityMultiplier, new GUIContent ("Intensity Multiplier", "Multiplier for the lens brightness. Good for adjusting to increase bloom"));
             if(_LampPattern != null)
             {
-                matEditor.ShaderProperty(_LampPattern, new GUIContent("Lamp Pattern", "Only for bars with 12 separate lamps, such as the multi light bar.\n\nChase: the sound runs along the bar.\nFrom The Center: the sound runs from the center to both ends.\nLevel Meter: louder sound lights up more lamps.\nBass To Treble: three lamps for each frequency band."));
+                matEditor.ShaderProperty(_LampPattern, new GUIContent("Lamp Pattern", "Flash works with every fixture. The other patterns are for bars with 12 separate lamps, such as the multi light bar.\n\nFlash: all lamps flash together on loud sounds.\nChase: the sound runs along the bar.\nFrom The Center: the sound runs from the center to both ends.\nLevel Meter: louder sound lights up more lamps.\nBass To Treble: three lamps for each frequency band."));
                 if(_LampPattern.floatValue == 1 || _LampPattern.floatValue == 2)
                 {
                     EditorGUI.indentLevel++;

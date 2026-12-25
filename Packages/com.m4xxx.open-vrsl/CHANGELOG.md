@@ -3,6 +3,7 @@
 
 ### New
 - AudioLink version of the multi light bar. Place the prefab and choose one of four lamp patterns with its material: chase, from the center, level meter or bass to treble.
+- AudioLink version of the 6x4 strobe. It flashes on loud beats and stays dark in between. The new "Flash" lamp pattern also works in the materials of other AudioLink static fixtures.
 
 ## 3.0.0-beta.4
 

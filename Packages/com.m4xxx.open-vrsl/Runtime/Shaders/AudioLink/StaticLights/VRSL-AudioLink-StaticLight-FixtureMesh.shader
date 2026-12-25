@@ -34,7 +34,7 @@
          _BandMultiplier("Band Multiplier", Range(1, 15)) = 1
          _Delay("Delay", Float) = 0
          _NumBands("Num Bands", Float) = 4
-         [Enum(Off,0,Chase,1,From The Center,2,Level Meter,3,Bass To Treble,4)] _LampPattern("Lamp Pattern (12 Lamp Bars Only)", Float) = 0
+         [Enum(Off,0,Chase,1,From The Center,2,Level Meter,3,Bass To Treble,4,Flash,5)] _LampPattern("Lamp Pattern", Float) = 0
          _LampDelay("Lamp Delay", Range(0, 11)) = 4
          _AudioSpectrum("AudioSpectrum", 2D) = "black" {}
         _FinalIntensity("Final Intensity", Range(0,1)) = 1

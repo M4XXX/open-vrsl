@@ -193,6 +193,7 @@ float getFinalIntensity()
 
     //Patterns for bars with 12 lamps side by side in the emission mask, such as the multi light bar.
     //0 = off, 1 = chase, 2 = from the center, 3 = level meter, 4 = bass to treble
+    //5 = flash, for any fixture: all lamps flash together on loud sounds and stay dark in between
     float _LampPattern, _LampDelay;
     float GetLampAmplitude(float2 uv)
     {
@@ -204,9 +205,10 @@ float getFinalIntensity()
             float band = getBand();
             if(_LampPattern < 1.5) { lampDelay = lamp * _LampDelay; }
             else if(_LampPattern < 2.5) { lampDelay = (abs(lamp - 5.5) - 0.5) * _LampDelay; }
-            else if(_LampPattern > 3.5) { band = floor(lamp / 3.0); }
+            else if(_LampPattern > 3.5 && _LampPattern < 4.5) { band = floor(lamp / 3.0); }
             amplitude = AudioLinkLerp3_g5(band, min(getDelay() + lampDelay, 126.0));
             if(_LampPattern > 2.5 && _LampPattern < 3.5) { amplitude = saturate(amplitude * 12.0 - lamp); }
+            else if(_LampPattern > 4.5) { amplitude = smoothstep(0.35, 0.7, amplitude); }
             else { amplitude *= amplitude; } //more contrast between neighboring lamps
             amplitude *= getBandMultiplier();
         }
