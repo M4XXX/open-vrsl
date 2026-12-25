@@ -1,12 +1,52 @@
 # Open VRSL
 
-Stage lighting for VRChat worlds, controlled by DMX or AudioLink.
+Stage lighting for VRChat worlds, controlled by DMX or AudioLink. Works on PC, Android and iOS.
 
-Open VRSL is an **unofficial community fork** of [VR Stage Lighting (VRSL)](https://github.com/AcChosen/VR-Stage-Lighting) by AcChosen. It is not made or supported by AcChosen. Please report problems with this fork [here](https://github.com/M4XXX/open-vrsl/issues), not in the original project or its Discord.
+<img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/stage-pc.jpg" width="100%" alt="A stage with moving lights, lasers, light bars, strobes and blinders">
 
-## What's included
+- **DMX**: control the lights live from lighting software.
+- **AudioLink**: the lights react to the music. No extra software needed.
+- **Moving lights, lasers, light bars, strobes, disco balls and more**: [see all fixtures](#fixtures).
 
-DMX lights are controlled live from lighting software. AudioLink lights react to the music without extra software: choose a frequency band and a delay, and use a fixed color, ColorChord, AudioLink theme colors or colors from a texture.
+Open VRSL is an **unofficial community fork** of [VR Stage Lighting (VRSL)](https://github.com/AcChosen/VR-Stage-Lighting) by AcChosen. It is not made or supported by AcChosen. Please [report problems here](https://github.com/M4XXX/open-vrsl/issues), not in the original project or its Discord.
+
+> **Beta:** Android and iOS builds work, but have not been tested on real devices yet.
+
+**Contents:** [Install](#install) · [Quick start](#quick-start) · [Fixtures](#fixtures) · [Other tools](#other-tools) · [Android and iOS](#android-and-ios) · [Switch from the original VRSL](#switch-from-the-original-vrsl) · [Help](#help) · [Credits](#credits)
+
+## Install
+
+You need Unity 2022.3 and the VRChat Worlds SDK 3.9.0 or newer. AudioLink is installed automatically.
+
+1. Open the [Open VRSL listing](https://m4xxx.github.io/open-vrsl/) and click **Add to VCC**, or add this community repository in VCC or ALCOM: `https://m4xxx.github.io/open-vrsl/index.json`
+2. Turn on pre-release packages in the settings.
+3. Add **Open VRSL** to your world project.
+
+Already using VRSL? Read [how to switch](#switch-from-the-original-vrsl) first.
+
+## Quick start
+
+In Unity, open **VRSL > Control Panel** and click **Spawn VRSL Local UI Control Panel Prefab!** Every scene needs this prefab once.
+
+### Lights that react to music (AudioLink)
+
+1. In the control panel window, open **Show AudioLink Prefab Spawn Buttons**.
+2. Click **Spawn VRSL AudioLink Prefab** and connect your music or video player to it.
+3. Click a fixture, for example **SpotLight**, and place it in your scene.
+4. Choose its color, frequency band and delay in the inspector.
+
+Colors can also come from ColorChord, the AudioLink theme or a texture.
+
+### Lights controlled by lighting software (DMX)
+
+1. Set **DMX Grid Mode** at the top of the window to match your grid software.
+2. Open the DMX prefab spawn buttons and add a reader: a video player screen for VRChat, or the TekOSC reader to test in the Unity editor.
+3. Add fixtures and give each one its DMX channel and universe in the inspector.
+4. Send DMX with a grid node, for example the open source [HNode](https://github.com/Happyrobot33/HNode) or AcChosen's paid [Grid Node](https://gumroad.com/l/xYaPu).
+
+For working examples, open the scenes in `Runtime/Example Scenes`.
+
+## Fixtures
 
 <table>
 <tr><th width="50%">PC</th><th width="50%">Quest, Android and iOS</th></tr>
@@ -36,25 +76,36 @@ DMX lights are controlled live from lighting software. AudioLink lights react to
 <tr><td><img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/truss-pc.jpg" width="420" alt="Truss on PC"></td><td><img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/fixtures/truss-mobile.jpg" width="420" alt="Truss on Quest, Android and iOS"></td></tr>
 </table>
 
-The pictures were rendered in Unity from the included prefabs with the same settings. PC uses HDR, bloom and color grading. The mobile pictures use the mobile shaders without HDR and post-processing. They are not screenshots from a headset or phone.
+All pictures on this page were rendered in Unity, not captured on a headset or phone. PC uses HDR, bloom and color grading. The mobile pictures use the mobile shaders without HDR and post-processing.
+
+## Other tools
+
+- **In-world control panel**: players can change the brightness and quality of each light type. You can lock the quality settings.
+- **DMX grid readers**: horizontal, vertical and legacy grids with up to 9 universes.
+- **Stencil masks**: box, sphere, cylinder and capsule shapes that hide beams and projections, for example to keep light out of the next room.
+- **Patch export**: write your fixture list as JSON, MVR or PDF. Use **VRSL > Save Patch Data**, then **VRSL > Export**.
+
+## Android and iOS
+
+<img src="https://raw.githubusercontent.com/M4XXX/open-vrsl/main/docs/media/stage-mobile.jpg" width="700" alt="The same stage with the mobile shaders">
+
+The stage from the top of this page with the mobile shaders.
+
+You can build the same scene for PC, Android and iOS. The example scenes build for all three, but mobile has not been tested on real devices yet. Try your world on a Quest or phone before you publish it, and [report problems](https://github.com/M4XXX/open-vrsl/issues).
+
+| Feature | PC | Android and iOS |
+|---|---|---|
+| Light beams | Yes | Yes, without noise |
+| Projections, disco balls | Yes | Yes, with SDK 3.9.0 or newer |
+| Projections in mirrors | With a depth light | No |
 
 On mobile, projections and disco balls are drawn without HDR. They look flatter on surfaces with strong patterns.
 
-Also included:
+Your scene needs the VRSL control panel prefab. It requests the depth texture that projections are drawn with. This costs an extra depth pass, so if your world is too heavy on mobile, open **VRSL > Control Panel** and turn off **Use Depth Texture On Android And iOS**. Projections and disco balls are then hidden on mobile only.
 
-- **Control panel**: players can change the brightness and quality of each light type. The world creator can lock the quality settings.
-- **DMX grid readers**: horizontal, vertical and legacy grids, up to 9 universes, and an OSC reader to test your show in the Unity editor.
-- **Stencil masks**: box, sphere, cylinder and capsule shapes that hide beams and projections, for example to keep light out of a room.
-- **Export**: your fixture list as JSON, MVR or PDF.
-- **Example scenes** for DMX and AudioLink.
+### Do I still need the depth light?
 
-## Install
-
-You need Unity 2022.3 and the VRChat Worlds SDK, version 3.9.0 or newer for the full Android and iOS support. AudioLink is installed automatically.
-
-1. Open the [Open VRSL listing](https://m4xxx.github.io/open-vrsl/) and click **Add to VCC**, or add `https://m4xxx.github.io/open-vrsl/index.json` as a community repository.
-2. Enable pre-release packages in the VCC settings. Open VRSL is in beta.
-3. Add **Open VRSL** to your world project.
+Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. If a dark ball still appears under your world, remove the depth light.
 
 ## Switch from the original VRSL
 
@@ -69,31 +120,11 @@ Your scenes, prefabs and materials keep their references. Two things to watch fo
 - **Add-ons** that depend on `com.acchosen.vr-stage-lighting`, such as VRSL GI, are not supported yet.
 - **Custom shaders** that include files from `Packages/com.acchosen.vr-stage-lighting/` need the path `Packages/com.m4xxx.open-vrsl/`.
 
-## Android and iOS
+## Help
 
-You can build the same scene for PC, Android and iOS. The example scenes build for all three, but **mobile has not been tested on real devices yet**. Try your world on a Quest or phone before you publish it, and [report problems](https://github.com/M4XXX/open-vrsl/issues).
-
-| Feature | PC | Android and iOS |
-|---|---|---|
-| Light beams | Yes | Yes, without noise |
-| Projections, disco balls | Yes | Yes, with SDK 3.9.0 or newer |
-| Projections in mirrors | With a depth light | No |
-
-Your scene needs the VRSL control panel prefab. It requests the depth texture that projections are drawn with. This costs an extra depth pass, so if your world is too heavy on mobile, open **VRSL > Control Panel** and turn off **Use Depth Texture On Android And iOS**. Projections and disco balls are then hidden on mobile only.
-
-### Do I still need the depth light?
-
-Not with SDK 3.9.0 or newer, unless projections should also show in PC mirrors. If a dark ball still appears under your world, remove the depth light.
-
-## Export your DMX patch
-
-Use **VRSL > Save Patch Data**, then **VRSL > Export** to write the fixture list as JSON, MVR or PDF. Channels used by the GPU readback add-on are included.
-
-## Documentation
-
-The [original wiki](https://github.com/AcChosen/VR-Stage-Lighting/wiki) covers setup, fixtures and the DMX grid, and still applies. To send DMX data you need a grid node, for example the open source [HNode](https://github.com/Happyrobot33/HNode) or AcChosen's paid [Grid Node](https://gumroad.com/l/xYaPu).
-
-Changes are listed in the [changelog](https://github.com/M4XXX/open-vrsl/blob/main/CHANGELOG.md).
+- **Guides**: the [original wiki](https://github.com/AcChosen/VR-Stage-Lighting/wiki) covers setup, fixtures and the DMX grid, and still applies.
+- **Problems and ideas**: [open an issue](https://github.com/M4XXX/open-vrsl/issues).
+- **What's new**: see the [changelog](https://github.com/M4XXX/open-vrsl/blob/main/CHANGELOG.md).
 
 ## Credits
 

@@ -300,6 +300,8 @@ public partial class VRSL_ManagerWindow
                     lightbar_a = AssetDatabase.LoadAssetAtPath(bar_a_path, typeof(GameObject));
                     discoball_a = AssetDatabase.LoadAssetAtPath(disco_a_path, typeof(GameObject));
                     laser_a = AssetDatabase.LoadAssetAtPath(laser_a_path, typeof(GameObject));
+                    sixFour_a = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath("d947c5ccbcddc8c1e989bcd1e1d6ea8a"), typeof(GameObject));
+                    multiLightbar_a = AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath("7b08df2734ce45ac58fac53d1cbcea49"), typeof(GameObject));
                 }
                 catch(Exception e)
                 {

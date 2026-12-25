@@ -84,8 +84,8 @@ public partial class VRSL_ManagerWindow : EditorWindow {
     private static UnityEngine.Object gi_lightbar_h, gi_lightbar_v, gi_lightbar_a;    
     private static UnityEngine.Object discoball_h, discoball_v, discoball_l, discoball_a; 
     private static UnityEngine.Object laser_h, laser_v, laser_l, laser_a;
-    private static UnityEngine.Object sixFour_h, sixFour_v, sixFour_l;
-    private static UnityEngine.Object multiLightbar_h, multiLightbar_v, multiLightbar_l;
+    private static UnityEngine.Object sixFour_h, sixFour_v, sixFour_l, sixFour_a;
+    private static UnityEngine.Object multiLightbar_h, multiLightbar_v, multiLightbar_l, multiLightbar_a;
     private Material dmx_H_CRT_Color_Mat, dmx_V_CRT_Color_Mat, dmx_L_CRT_Color_Mat,
     dmx_H_CRT_Mvmt_Mat, dmx_V_CRT_Mvmt_Mat, dmx_L_CRT_Mvmt_Mat,
     dmx_H_CRT_Spin_Mat,dmx_V_CRT_Spin_Mat,dmx_L_CRT_Spin_Mat,
@@ -1884,6 +1884,42 @@ public partial class VRSL_ManagerWindow : EditorWindow {
                             try
                             {
                                 SpawnPrefabWithUndo(laser_a, "Spawn AudioLink Laser", true, true);
+                            }
+                            catch(Exception e)
+                            {
+                                Debug.Log("VRSL Control Panel: DMX Fixture Prefab Spawn Failed!");
+                                e.ToString();
+                            }
+                            Repaint();
+                        }
+                    }
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.BeginHorizontal(GUILayout.MaxWidth((position.width/2f)));
+                    if(GUILayout.Button(Label("6x4 Light", "Spawn the AudioLink version of the VRSL 6x4 Light prefab!"), HalfButton()))
+                    {
+                        Debug.Log("VRSL Control Panel: Spawning AudioLink 6x4 Light Prefab...");
+                        if(LoadFixturePrefabs(3))
+                        {
+                            try
+                            {
+                                SpawnPrefabWithUndo(sixFour_a, "Spawn AudioLink 6x4 Light", true, true);
+                            }
+                            catch(Exception e)
+                            {
+                                Debug.Log("VRSL Control Panel: DMX Fixture Prefab Spawn Failed!");
+                                e.ToString();
+                            }
+                            Repaint();
+                        }
+                    }
+                    if(GUILayout.Button(Label("Multi-Lightbar", "Spawn the AudioLink version of the VRSL Multi-Lightbar prefab!"), HalfButton()))
+                    {
+                        Debug.Log("VRSL Control Panel: Spawning AudioLink Multi-Lightbar Prefab...");
+                        if(LoadFixturePrefabs(3))
+                        {
+                            try
+                            {
+                                SpawnPrefabWithUndo(multiLightbar_a, "Spawn AudioLink Multi-Lightbar", true, true);
                             }
                             catch(Exception e)
                             {
