@@ -1,4 +1,9 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.6
+
+### Fixed
+- The control panel script stopped when the world started. AudioLink lights could stay dark, projections could be missing, and the brightness and quality settings did not work. This affected beta.2 to beta.5.
+
 ## 3.0.0-beta.5
 
 ### New

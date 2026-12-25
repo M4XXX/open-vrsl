@@ -701,7 +701,11 @@ namespace VRSL
             if(RequireDepthLight)
             {
                 VRCCameraSettings cam = VRCCameraSettings.ScreenCamera;
-                cam.DepthTextureMode = cam.DepthTextureMode | DepthTextureMode.Depth;
+                //Udon cannot combine enum values at runtime: "mode | Depth" becomes a bool and stops this script. Only use constants here.
+                DepthTextureMode mode = cam.DepthTextureMode;
+                if(mode == DepthTextureMode.None){ cam.DepthTextureMode = DepthTextureMode.Depth; }
+                else if(mode == DepthTextureMode.DepthNormals){ cam.DepthTextureMode = DepthTextureMode.Depth | DepthTextureMode.DepthNormals; }
+                else if(mode == DepthTextureMode.MotionVectors){ cam.DepthTextureMode = DepthTextureMode.Depth | DepthTextureMode.MotionVectors; }
             }
             #endif
             VRCShader.SetGlobalFloat(VRCShader.PropertyToID("_Udon_VRSLNoDepth"), RequireDepthLight ? 0f : 1f);
