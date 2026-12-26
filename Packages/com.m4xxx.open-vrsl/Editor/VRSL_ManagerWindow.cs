@@ -510,6 +510,47 @@ public partial class VRSL_ManagerWindow : EditorWindow {
 
      }
 
+    private const string PrefabFolder = "Packages/com.m4xxx.open-vrsl/Runtime/Prefabs/";
+    //File name, name on the button and number of DMX channels
+    private static readonly string[,] stageEffects =
+    {
+        { "PixelTube", "Pixel Tube", "19CH" }, { "HybridStrobe", "Hybrid Strobe", "13CH" },
+        { "BeamBar", "Beam Bar", "13CH" }, { "BeamMover", "Beam Mover", "13CH" },
+        { "MatrixPanel", "Matrix Panel", "8CH" }, { "KineticBall", "Kinetic Ball", "6CH" },
+        { "KineticTube", "Kinetic Tube", "6CH" }, { "CO2Jet", "CO2 Jet", "5CH" },
+        { "SparkMachine", "Spark Machine", "5CH" }, { "FlameMachine", "Flame Machine", "5CH" },
+        { "ConfettiBlower", "Confetti Blower", "5CH" }
+    };
+    //mode: 0 = horizontal, 1 = vertical, 2 = legacy, 3 = AudioLink
+    private static string StageEffectPath(int effect, int mode)
+    {
+        if(mode == 3)
+        {
+            return PrefabFolder + "AudioLink/Stage Effects/VRSL-AudioLink-" + stageEffects[effect, 0] + ".prefab";
+        }
+        string modeName = mode == 0 ? "Horizontal" : (mode == 1 ? "Vertical" : "Legacy");
+        return PrefabFolder + "DMX/" + modeName + " Mode/Stage Effects/VRSL-DMX-" + stageEffects[effect, 0] + "-" + modeName.Substring(0, 1) + "-" + stageEffects[effect, 2] + ".prefab";
+    }
+    private static void StageEffectButtons(int mode)
+    {
+        int count = stageEffects.GetLength(0);
+        for(int i = 0; i < count; i++)
+        {
+            if(i % 2 == 0) { EditorGUILayout.BeginHorizontal(); }
+            string buttonName = mode == 3 ? stageEffects[i, 1] : stageEffects[i, 1] + " (" + stageEffects[i, 2] + ")";
+            if(GUILayout.Button(Label(buttonName, "Spawn the " + (mode == 3 ? "AudioLink" : "DMX") + " version of the " + stageEffects[i, 1] + " prefab!"), HalfButton()))
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(StageEffectPath(i, mode));
+                if(prefab == null)
+                {
+                    Debug.LogError("VRSL Control Panel: Prefab not found: " + StageEffectPath(i, mode));
+                }
+                SpawnPrefabWithUndo(prefab, "Spawn " + stageEffects[i, 1], true, mode == 3);
+            }
+            if(i % 2 == 1 || i == count - 1) { EditorGUILayout.EndHorizontal(); }
+        }
+    }
+
     private static void SpawnPrefabWithUndo(UnityEngine.Object obj, string undoMessage, bool isFixture, bool isAudioLinkFixture)
     {
         if(obj != null)
@@ -1683,6 +1724,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
                     }
 
                     EditorGUILayout.EndHorizontal();
+                    StageEffectButtons(mode);
                   //  panel.useLegacyStaticLights = so.FindProperty("useLegacyStaticLights").boolValue;
                  //   panel.useLegacyStaticLights = EditorGUILayout.Toggle("Use Legacy Static Lights", panel.useLegacyStaticLights);
                     EditorGUILayout.BeginHorizontal();
@@ -1930,6 +1972,7 @@ public partial class VRSL_ManagerWindow : EditorWindow {
                         }
                     }
                     EditorGUILayout.EndHorizontal();
+                    StageEffectButtons(3);
 
                     if(hasDMXGI)
                     {

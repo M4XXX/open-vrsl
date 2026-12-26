@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRSL-AudioLink-CO2Jet-EffectMat
+  m_Shader: {fileID: 4800000, guid: 18216164b840a104b8e77161ecad4c32, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _EFFECT_CO2
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _SamplingTexture:
+        m_Texture: {fileID: 2800000, guid: ba9a307ceadf5564683f0e0af8af748c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Band: 0
+    - _BandMultiplier: 1
+    - _Delay: 0
+    - _DstBlend: 10
+    - _Effect: 0
+    - _EnableAudioLink: 0
+    - _EnableColorChord: 0
+    - _EnableColorTextureSample: 0
+    - _EnableThemeColorSampling: 0
+    - _FinalIntensity: 1
+    - _FixtureMaxIntensity: 1
+    - _GlobalIntensity: 0
+    - _GlobalIntensityBlend: 1
+    - _Height: 4
+    - _HeightFromMusic: 0
+    - _Lifetime: 0.9
+    - _NumBands: 4
+    - _PanOffset: 0
+    - _ParticleSize: 0.34
+    - _Rainbow: 1
+    - _RenderTextureMultiplier: 2
+    - _SrcBlend: 1
+    - _SweepPan: 0
+    - _SweepSpeed: 0.6
+    - _SweepSpread: 0.5
+    - _SweepTilt: 0
+    - _TextureColorSampleX: 0.5
+    - _TextureColorSampleY: 0.5
+    - _ThemeColorTarget: 0
+    - _TiltOffset: 0
+    - _UniversalIntensity: 1
+    - _UseTraditionalSampling: 0
+    - _ZWrite: 0
+    m_Colors:
+    - _Emission: {r: 1, g: 1, b: 1, a: 1}
+    - _Pivot: {r: 0, g: 0.3, b: 0, a: 0}
+  m_BuildTextureStacks: []

@@ -1,4 +1,13 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.8
+
+### New
+- Pixel tube, hybrid strobe, beam bar, beam mover with a prism, matrix panel, kinetic ball and kinetic tube.
+- CO2 jet, spark machine, flame machine and confetti blower.
+- All of them have DMX prefabs for the horizontal, vertical and legacy grid and an AudioLink prefab, with spawn buttons in the control panel window. They use mobile shaders on Android and iOS.
+- Example scene "VRSL-ExampleScene-AudioLink-StageEffects" with all new lights.
+- Fixture definitions for the new lights in the patch export.
+
 ## 3.0.0-beta.7
 
 ### New

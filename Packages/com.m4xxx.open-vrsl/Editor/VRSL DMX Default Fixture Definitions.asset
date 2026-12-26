@@ -153,3 +153,101 @@ MonoBehaviour:
     channelNames:
     - Unknown
     foldOut: 1
+  - name: Pixel Tube 19CH
+    channelNames:
+    - Red
+    - Green
+    - Blue
+    - Pixel 1
+    - Pixel 2
+    - Pixel 3
+    - Pixel 4
+    - Pixel 5
+    - Pixel 6
+    - Pixel 7
+    - Pixel 8
+    - Pixel 9
+    - Pixel 10
+    - Pixel 11
+    - Pixel 12
+    - Pixel 13
+    - Pixel 14
+    - Pixel 15
+    - Pixel 16
+    foldOut: 0
+  - name: Hybrid Strobe 13CH
+    channelNames:
+    - Tilt
+    - Plate Dimmer
+    - Plate Strobe
+    - Red
+    - Green
+    - Blue
+    - Plate Pattern
+    - Line Dimmer
+    - Line Strobe
+    - Line Pattern
+    - Pattern Speed
+    - None
+    - Movement Speed
+    foldOut: 0
+  - name: Beam Bar 13CH
+    channelNames:
+    - Tilt
+    - Zoom
+    - Dimmer
+    - Strobe
+    - Red
+    - Green
+    - Blue
+    - Pattern
+    - Pattern Speed
+    - None
+    - None
+    - None
+    - Movement Speed
+    foldOut: 0
+  - name: Beam Mover 13CH
+    channelNames:
+    - Pan
+    - Fine Pan
+    - Tilt
+    - Fine Tilt
+    - Zoom
+    - Dimmer
+    - Strobe
+    - Red
+    - Green
+    - Blue
+    - Prism Rotation
+    - Prism
+    - Movement Speed
+    foldOut: 0
+  - name: Matrix Panel 8CH
+    channelNames:
+    - Dimmer
+    - Strobe
+    - Red
+    - Green
+    - Blue
+    - Pattern
+    - Pattern Speed
+    - Character
+    foldOut: 0
+  - name: Kinetic Light 6CH
+    channelNames:
+    - Height
+    - Dimmer
+    - Strobe
+    - Red
+    - Green
+    - Blue
+    foldOut: 0
+  - name: Effect Machine 5CH
+    channelNames:
+    - Amount
+    - Red
+    - Green
+    - Blue
+    - Height
+    foldOut: 0
