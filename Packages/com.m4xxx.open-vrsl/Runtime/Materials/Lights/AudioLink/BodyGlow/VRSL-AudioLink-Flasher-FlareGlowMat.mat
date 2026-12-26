@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: VRSL-AudioLink-Flasher-FlareGlowMat
+  m_Shader: {fileID: 4800000, guid: d205694815b2e4fc891f3bdc8d94dd6d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3001
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: f0fbc0f5f5be6794da122c2d5a25ac41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SamplingTexture:
+        m_Texture: {fileID: 2800000, guid: ba9a307ceadf5564683f0e0af8af748c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaToCoverage: 0
+    - _Band: 0
+    - _BandMultiplier: 1
+    - _BlendDst: 1
+    - _Delay: 0
+    - _DitherStrength: 2
+    - _EnableAudioLink: 0
+    - _EnableColorChord: 0
+    - _EnableColorTextureSample: 0
+    - _EnableThemeColorSampling: 0
+    - _FinalIntensity: 1
+    - _FixtureMaxIntensity: 0.8
+    - _GlobalIntensity: 0
+    - _GlobalIntensityBlend: 1
+    - _LampDelay: 4
+    - _LampPattern: 0
+    - _NumBands: 4
+    - _RayStrength: 2.5
+    - _RenderTextureMultiplier: 2
+    - _TextureColorSampleX: 0.5
+    - _TextureColorSampleY: 0.5
+    - _ThemeColorTarget: 0
+    - _TwelveLamps: 0
+    - _UniversalIntensity: 1
+    - _UseDither: 0
+    - _UseTraditionalSampling: 0
+    m_Colors:
+    - _Emission: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []

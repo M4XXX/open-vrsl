@@ -1,4 +1,18 @@
 # Open VRSL - Changelog
+## 3.0.0-beta.7
+
+### New
+- The laser has a housing that matches the other fixtures, in all DMX modes and with AudioLink. To hide it, disable the "Laser-Housing" object in the prefab.
+- Light bars, multi light bars and 6x4 strobes have a glow around their lamps. On multi light bars, each lamp has its own glow.
+- AudioLink multi light bar prefabs for the patterns from the center, level meter and bass to treble.
+
+### Changed
+- The glow of the flasher has the shape of the fixture instead of a round flare. It turns with the fixture and is hidden from behind.
+- If you changed the material of an AudioLink multi light bar to another pattern, replace the bar with the prefab for that pattern. Otherwise the glow still shows the chase pattern.
+
+### Fixed
+- The whole body of the flasher lit up in vertical and legacy mode, not only its lamps.
+
 ## 3.0.0-beta.6
 
 ### Fixed

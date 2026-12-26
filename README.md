@@ -54,7 +54,7 @@ For working examples, open the scenes in `Runtime/Example Scenes`.
 <tr><td><img src="docs/media/fixtures/spotlight-pc.jpg" width="420" alt="Moving spotlight on PC"></td><td><img src="docs/media/fixtures/spotlight-mobile.jpg" width="420" alt="Moving spotlight on Quest, Android and iOS"></td></tr>
 <tr><td colspan="2"><b>Moving washlight</b> (DMX, AudioLink)<br>Moves and zooms with a wide, soft beam. Use it to fill a stage with color.</td></tr>
 <tr><td><img src="docs/media/fixtures/washlight-pc.jpg" width="420" alt="Moving washlight on PC"></td><td><img src="docs/media/fixtures/washlight-mobile.jpg" width="420" alt="Moving washlight on Quest, Android and iOS"></td></tr>
-<tr><td colspan="2"><b>Laser</b> (DMX, AudioLink)<br>A cone or flat fan of beams. Set the beam count, thickness, width, length and scrolling. Custom laser meshes are included.</td></tr>
+<tr><td colspan="2"><b>Laser</b> (DMX, AudioLink)<br>A cone or flat fan of beams. Set the beam count, thickness, width, length and scrolling. Comes with a housing that matches the other fixtures, and custom laser meshes.</td></tr>
 <tr><td><img src="docs/media/fixtures/laser-pc.jpg" width="420" alt="Laser on PC"></td><td><img src="docs/media/fixtures/laser-mobile.jpg" width="420" alt="Laser on Quest, Android and iOS"></td></tr>
 <tr><td colspan="2"><b>Par light</b> (DMX, AudioLink)<br>A fixed light with a soft round projection. Use it to color walls, floors and stage edges.</td></tr>
 <tr><td><img src="docs/media/fixtures/parlight-pc.jpg" width="420" alt="Par light on PC"></td><td><img src="docs/media/fixtures/parlight-mobile.jpg" width="420" alt="Par light on Quest, Android and iOS"></td></tr>
@@ -62,11 +62,11 @@ For working examples, open the scenes in `Runtime/Example Scenes`.
 <tr><td><img src="docs/media/fixtures/blinder-pc.jpg" width="420" alt="Blinder on PC"></td><td><img src="docs/media/fixtures/blinder-mobile.jpg" width="420" alt="Blinder on Quest, Android and iOS"></td></tr>
 <tr><td colspan="2"><b>6x4 strobe</b> (DMX, AudioLink)<br>A panel of 24 lamps with color and strobe control. With AudioLink, it flashes on loud beats.</td></tr>
 <tr><td><img src="docs/media/fixtures/strobe-pc.jpg" width="420" alt="6x4 strobe on PC"></td><td><img src="docs/media/fixtures/strobe-mobile.jpg" width="420" alt="6x4 strobe on Quest, Android and iOS"></td></tr>
-<tr><td colspan="2"><b>Flasher</b> (DMX, AudioLink)<br>A small flash with a lens flare, controlled by one DMX channel. Use many of them for sparkle effects.</td></tr>
+<tr><td colspan="2"><b>Flasher</b> (DMX, AudioLink)<br>A bright flash in the shape of the fixture, controlled by one DMX channel. Use many of them for sparkle effects.</td></tr>
 <tr><td><img src="docs/media/fixtures/flasher-pc.jpg" width="420" alt="Flasher on PC"></td><td><img src="docs/media/fixtures/flasher-mobile.jpg" width="420" alt="Flasher on Quest, Android and iOS"></td></tr>
 <tr><td colspan="2"><b>Light bar</b> (DMX, AudioLink)<br>A glowing bar in one color. Use it to outline stages, booths and trusses.</td></tr>
 <tr><td><img src="docs/media/fixtures/lightbar-pc.jpg" width="420" alt="Light bar on PC"></td><td><img src="docs/media/fixtures/lightbar-mobile.jpg" width="420" alt="Light bar on Quest, Android and iOS"></td></tr>
-<tr><td colspan="2"><b>Multi light bar</b> (DMX, AudioLink)<br>A bar with one color and 12 lamps that dim separately. With AudioLink, choose a pattern by changing the material: chase, from the center, level meter or bass to treble.</td></tr>
+<tr><td colspan="2"><b>Multi light bar</b> (DMX, AudioLink)<br>A bar with one color and 12 lamps that dim separately. With AudioLink, there is one prefab for each pattern: chase, from the center, level meter and bass to treble.</td></tr>
 <tr><td><img src="docs/media/fixtures/multibar-pc.jpg" width="420" alt="Multi light bar on PC"></td><td><img src="docs/media/fixtures/multibar-mobile.jpg" width="420" alt="Multi light bar on Quest, Android and iOS"></td></tr>
 <tr><td colspan="2"><b>Disco ball</b> (DMX, AudioLink)<br>Projects rotating dots onto the whole room, controlled by one DMX channel.</td></tr>
 <tr><td><img src="docs/media/fixtures/discoball-pc.jpg" width="420" alt="Disco ball on PC"></td><td><img src="docs/media/fixtures/discoball-mobile.jpg" width="420" alt="Disco ball on Quest, Android and iOS"></td></tr>
