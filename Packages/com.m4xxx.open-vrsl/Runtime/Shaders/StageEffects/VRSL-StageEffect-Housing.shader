@@ -10,6 +10,8 @@ Shader "VRSL/Stage Effects/Housing"
         _FinalIntensity ("Final Intensity", Range(0,1)) = 1
         _UniversalIntensity ("Universal Intensity", Range(0,1)) = 1
         _LampBrightness ("Lamp Brightness", Range(0,20)) = 3
+        [NoScaleOffset] _DetailTex ("Panels And Labels (smoothness in alpha)", 2D) = "white" {}
+        [NoScaleOffset] [Normal] _DetailNormal ("Panels And Labels Normal Map", 2D) = "bump" {}
         [Header(DMX)]
         [Toggle] _EnableDMX ("Enable DMX (set by the fixture script)", Int) = 0
         _DMXChannel ("DMX Channel (set by the fixture script)", Int) = 0

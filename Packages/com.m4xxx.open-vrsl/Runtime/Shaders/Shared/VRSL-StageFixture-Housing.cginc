@@ -1,4 +1,4 @@
-//Housing of a stage effect fixture. Vertex color = color of the housing, alpha = smoothness.
+//Housing of a stage effect fixture. Vertex color = square root of the color of the housing, alpha = smoothness. uv2 = panels, labels and vents in the detail textures.
 #include "Packages/com.m4xxx.open-vrsl/Runtime/Shaders/Shared/VRSL-StageFixture.cginc"
 
 struct appdata
@@ -8,6 +8,7 @@ struct appdata
     half4 color : COLOR;
     float2 lamp : TEXCOORD0;
     float2 part : TEXCOORD1;
+    float2 detail : TEXCOORD2;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -48,9 +49,11 @@ struct appdata
         half3 emission : TEXCOORD3;
         half3 ambient : TEXCOORD4;
         UNITY_FOG_COORDS(5)
+        float2 detail : TEXCOORD6;
         UNITY_VERTEX_OUTPUT_STEREO
     };
     half _LampBrightness;
+    sampler2D _DetailTex, _DetailNormal;
     #ifdef STAGE_BUILTIN
         fixed4 _LightColor0;
         #define STAGE_LIGHT_DIRECTION _WorldSpaceLightPos0
@@ -75,7 +78,8 @@ struct appdata
         o.pos = UnityObjectToClipPos(position);
         o.worldPos = mul(unity_ObjectToWorld, float4(position, 1.0)).xyz;
         o.normal = UnityObjectToWorldNormal(normal);
-        o.color = v.color;
+        o.color = half4(v.color.rgb * v.color.rgb, v.color.a);
+        o.detail = v.detail;
         UNITY_TRANSFER_FOG(o, o.pos);
         o.ambient = max(0.0, ShadeSH9(float4(o.normal, 1.0)));
         #if defined(STAGE_BUILTIN) && defined(VERTEXLIGHT_ON)
@@ -90,7 +94,19 @@ struct appdata
         half3 normal = normalize(i.normal);
         half3 view = normalize(_WorldSpaceCameraPos - i.worldPos);
         half3 light = normalize(STAGE_LIGHT_DIRECTION.xyz + float3(0, 0.0001, 0));
-        half smoothness = i.color.a;
+        half4 detail = tex2D(_DetailTex, i.detail);
+        half3 bump = UnpackNormal(tex2D(_DetailNormal, i.detail));
+        //The tangents come from the texture coordinates, so that they also fit parts that move. Plain parts have no gradient.
+        float3 px = ddx(i.worldPos), py = ddy(i.worldPos);
+        float2 ux = ddx(i.detail), uy = ddy(i.detail);
+        float3 tangent = px * uy.y - py * ux.y;
+        float3 bitangent = py * ux.x - px * uy.x;
+        float facing = ux.x * uy.y - ux.y * uy.x < 0.0 ? -1.0 : 1.0;
+        tangent *= facing * rsqrt(max(dot(tangent, tangent), 1e-24));
+        bitangent *= facing * rsqrt(max(dot(bitangent, bitangent), 1e-24));
+        normal = normalize(normal * bump.z + tangent * bump.x + bitangent * bump.y);
+        half smoothness = i.color.a * detail.a;
+        i.color.rgb *= detail.rgb;
         half3 lit = i.ambient + STAGE_LIGHT_COLOR * saturate(dot(normal, light));
         half highlight = pow(saturate(dot(normal, normalize(light + view))), 4.0 + smoothness * 120.0) * smoothness;
         half4 sky = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, reflect(-view, normal), (1.0 - smoothness) * 7.0);

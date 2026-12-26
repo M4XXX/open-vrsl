@@ -24,6 +24,14 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _DetailNormal:
+        m_Texture: {fileID: 2800000, guid: 8cb03b247bb10a35a892fa8a58c72da7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailTex:
+        m_Texture: {fileID: 2800000, guid: 8072b1bd332831d8584e2dc65b742904, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _FontTex:
         m_Texture: {fileID: 2800000, guid: 88143159c1c619f00a42a758db0189fc, type: 3}
         m_Scale: {x: 1, y: 1}

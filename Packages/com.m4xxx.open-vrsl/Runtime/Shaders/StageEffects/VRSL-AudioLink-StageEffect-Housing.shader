@@ -10,6 +10,8 @@ Shader "VRSL/AudioLink/Stage Effects/Housing"
         _FinalIntensity ("Final Intensity", Range(0,1)) = 1
         _UniversalIntensity ("Universal Intensity", Range(0,1)) = 1
         _LampBrightness ("Lamp Brightness", Range(0,20)) = 3
+        [NoScaleOffset] _DetailTex ("Panels And Labels (smoothness in alpha)", 2D) = "white" {}
+        [NoScaleOffset] [Normal] _DetailNormal ("Panels And Labels Normal Map", 2D) = "bump" {}
         [Header(AudioLink)]
         [Toggle] _EnableAudioLink ("Enable AudioLink (set by the fixture script)", Float) = 0
         _Band ("Band", Float) = 0
